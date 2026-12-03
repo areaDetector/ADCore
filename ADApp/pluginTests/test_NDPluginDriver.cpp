@@ -191,12 +191,13 @@ BOOST_AUTO_TEST_CASE(test_clear_queue_while_receiving_arrays)
     checkAllArraysReturnedToPool();
 }
 
-BOOST_AUTO_TEST_CASE(test_clear_queue_with_callbacks_disabled)
+BOOST_AUTO_TEST_CASE(test_disabling_callbacks_clears_queue_when_enabled)
 {
+    BOOST_CHECK_EQUAL(plugin->readInt(NDPluginDriverClearQueueOnDisableString), 0);
+    plugin->write(NDPluginDriverClearQueueOnDisableString, 1);
     fillQueue(5);
 
     plugin->write(NDPluginDriverEnableCallbacksString, 0);
-    plugin->write(NDPluginDriverClearQueueString, 1);
     checkQueueCleared(5);
 
     // These never reach the plugin
@@ -212,6 +213,36 @@ BOOST_AUTO_TEST_CASE(test_clear_queue_with_callbacks_disabled)
     BOOST_CHECK_EQUAL(processed[0], 0);
     BOOST_CHECK_EQUAL(plugin->readInt(NDPluginDriverDroppedArraysString), 5);
     BOOST_CHECK_EQUAL(plugin->readInt(NDPluginDriverQueueFreeString), QUEUE_SIZE);
+    checkAllArraysReturnedToPool();
+}
+
+BOOST_AUTO_TEST_CASE(test_disabling_callbacks_keeps_queue_by_default)
+{
+    fillQueue(5);
+
+    plugin->write(NDPluginDriverEnableCallbacksString, 0);
+    BOOST_CHECK_EQUAL(plugin->readInt(NDPluginDriverQueueFreeString), QUEUE_SIZE - 5);
+    BOOST_CHECK_EQUAL(plugin->readInt(NDPluginDriverDroppedArraysString), 0);
+
+    plugin->releaseProcessing();
+    BOOST_REQUIRE(waitForQueuedArrayCount(0));
+
+    BOOST_CHECK_EQUAL(plugin->getProcessedIds().size(), (size_t)6);
+    BOOST_CHECK_EQUAL(plugin->readInt(NDPluginDriverDroppedArraysString), 0);
+    checkAllArraysReturnedToPool();
+}
+
+BOOST_AUTO_TEST_CASE(test_clear_queue_with_callbacks_disabled)
+{
+    fillQueue(5);
+
+    plugin->write(NDPluginDriverEnableCallbacksString, 0);
+    plugin->write(NDPluginDriverClearQueueString, 1);
+    checkQueueCleared(5);
+
+    plugin->releaseProcessing();
+    BOOST_REQUIRE(waitForQueuedArrayCount(0));
+    BOOST_CHECK_EQUAL(plugin->getProcessedIds().size(), (size_t)1);
     checkAllArraysReturnedToPool();
 }
 

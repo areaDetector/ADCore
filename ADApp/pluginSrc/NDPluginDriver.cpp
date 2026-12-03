@@ -129,6 +129,7 @@ NDPluginDriver::NDPluginDriver(const char *portName, int queueSize, int blocking
     createParam(NDPluginDriverQueueSizeString,         asynParamInt32, &NDPluginDriverQueueSize);
     createParam(NDPluginDriverQueueFreeString,         asynParamInt32, &NDPluginDriverQueueFree);
     createParam(NDPluginDriverClearQueueString,        asynParamInt32, &NDPluginDriverClearQueue);
+    createParam(NDPluginDriverClearQueueOnDisableString, asynParamInt32, &NDPluginDriverClearQueueOnDisable);
     createParam(NDPluginDriverMaxThreadsString,        asynParamInt32, &NDPluginDriverMaxThreads);
     createParam(NDPluginDriverNumThreadsString,        asynParamInt32, &NDPluginDriverNumThreads);
     createParam(NDPluginDriverSortModeString,          asynParamInt32, &NDPluginDriverSortMode);
@@ -157,6 +158,7 @@ NDPluginDriver::NDPluginDriver(const char *portName, int queueSize, int blocking
     setIntegerParam(NDPluginDriverQueueSize, queueSize);
     setIntegerParam(NDPluginDriverQueueFree, queueSize);
     setIntegerParam(NDPluginDriverClearQueue, 0);
+    setIntegerParam(NDPluginDriverClearQueueOnDisable, 0);
     setIntegerParam(NDPluginDriverMaxThreads, maxThreads);
     setIntegerParam(NDPluginDriverNumThreads, 1);
     setIntegerParam(NDPluginDriverBlockingCallbacks, blockingCallbacks);
@@ -716,6 +718,9 @@ asynStatus NDPluginDriver::writeInt32(asynUser *pasynUser, epicsInt32 value)
             status = setArrayInterrupt(0);
             this->lock();
             if (status != asynSuccess) goto done;
+            int clearQueueOnDisable;
+            getIntegerParam(NDPluginDriverClearQueueOnDisable, &clearQueueOnDisable);
+            if (clearQueueOnDisable) clearQueue();
             // Release the input NDArray
             if (pPrevInputArray_) {
                 pPrevInputArray_->release();

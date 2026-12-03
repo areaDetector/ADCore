@@ -39,6 +39,7 @@ class sortedListElement {
 #define NDPluginDriverQueueSizeString           "QUEUE_SIZE"            /**< (asynInt32,    r/w) Total queue elements */
 #define NDPluginDriverQueueFreeString           "QUEUE_FREE"            /**< (asynInt32,    r/w) Free queue elements */
 #define NDPluginDriverClearQueueString          "CLEAR_QUEUE"           /**< (asynInt32,    r/w) Drop all arrays in the input queue */
+#define NDPluginDriverClearQueueOnDisableString "CLEAR_QUEUE_ON_DISABLE" /**< (asynInt32,   r/w) Drop all arrays in the input queue when callbacks are disabled (1=Yes, 0=No) */
 #define NDPluginDriverMaxThreadsString          "MAX_THREADS"           /**< (asynInt32,    r/w) Maximum number of threads */
 #define NDPluginDriverNumThreadsString          "NUM_THREADS"           /**< (asynInt32,    r/w) Number of threads */
 #define NDPluginDriverSortModeString            "SORT_MODE"             /**< (asynInt32,    r/w) sorted callback mode */
@@ -94,6 +95,7 @@ protected:
     int NDPluginDriverQueueSize;
     int NDPluginDriverQueueFree;
     int NDPluginDriverClearQueue;
+    int NDPluginDriverClearQueueOnDisable;
     int NDPluginDriverMaxThreads;
     int NDPluginDriverNumThreads;
     int NDPluginDriverSortMode;

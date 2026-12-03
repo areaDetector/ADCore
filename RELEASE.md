@@ -32,6 +32,13 @@ files respectively, in the configure/ directory of the appropriate release of th
     which has been header-only since Boost 1.69, and Boost 1.89 removed the library entirely.
     Drivers that use Boost.System with Boost older than 1.69 must now link it themselves,
     e.g. `PROD_SYS_LIBS += boost_system`.
+
+### NDPluginDriver
+  * New ClearQueue record. Writing 1 releases all NDArrays waiting in the input queue
+    without processing them, and adds them to DroppedArrays.
+  * New ClearQueueOnDisable and ClearQueueOnDisable_RBV records. When set to Enable,
+    disabling callbacks (EnableCallbacks=0) also clears the input queue. The default is
+    Disable, which keeps the previous behavior of processing any NDArrays already in the queue.
   
 ### New NDPluginPvxs plugin
   * This is similar NDPluginPva except that it uses the external PVXS library
