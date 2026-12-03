@@ -6,7 +6,7 @@ release 1
 x 399
 y 92
 w 775
-h 565
+h 615
 font "helvetica-medium-r-18.0"
 ctlFont "helvetica-bold-r-10.0"
 btnFont "helvetica-medium-r-18.0"
@@ -430,7 +430,7 @@ release 0
 x 5
 y 30
 w 380
-h 530
+h 580
 lineColor rgb 0 0 0
 fillColor rgb 0 0 0
 lineWidth 0
@@ -468,6 +468,70 @@ w 100
 h 18
 controlPv "$(P)$(R)MaxThreads_RBV"
 format "decimal"
+font "helvetica-medium-r-14.0"
+fontAlign "left"
+fgColor rgb 2560 0 47104
+bgColor rgb 47872 47872 47872
+limitsFromDb
+nullColor rgb 60928 46592 11008
+smartRefresh
+fastUpdate
+newPos
+objType "controls"
+endObjectProperties
+
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 10
+y 410
+w 150
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "Clear queue"
+}
+endObjectProperties
+
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 5
+y 385
+w 155
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "Clear on disable"
+}
+endObjectProperties
+
+# (Text Monitor)
+object activeXTextDspClass:noedit
+beginObjectProperties
+major 4
+minor 7
+release 0
+x 276
+y 386
+w 100
+h 18
+controlPv "$(P)$(R)ClearQueueOnDisable_RBV"
+format "string"
 font "helvetica-medium-r-14.0"
 fontAlign "left"
 fgColor rgb 2560 0 47104
@@ -531,7 +595,7 @@ major 4
 minor 1
 release 1
 x 70
-y 385
+y 435
 w 90
 h 20
 font "helvetica-medium-r-14.0"
@@ -551,7 +615,7 @@ major 4
 minor 7
 release 0
 x 276
-y 386
+y 436
 w 100
 h 18
 controlPv "$(P)$(R)SortMode_RBV"
@@ -645,7 +709,7 @@ major 4
 minor 7
 release 0
 x 170
-y 410
+y 460
 w 100
 h 20
 controlPv "$(P)$(R)SortTime"
@@ -671,7 +735,7 @@ major 4
 minor 7
 release 0
 x 276
-y 411
+y 461
 w 100
 h 18
 controlPv "$(P)$(R)SortTime_RBV"
@@ -695,7 +759,7 @@ major 4
 minor 1
 release 1
 x 70
-y 410
+y 460
 w 90
 h 20
 font "helvetica-medium-r-14.0"
@@ -786,7 +850,7 @@ major 4
 minor 1
 release 1
 x 20
-y 435
+y 485
 w 140
 h 20
 font "helvetica-medium-r-14.0"
@@ -806,7 +870,7 @@ major 4
 minor 7
 release 0
 x 276
-y 435
+y 485
 w 100
 h 18
 controlPv "$(P)$(R)SortFree"
@@ -831,7 +895,7 @@ major 4
 minor 7
 release 0
 x 170
-y 435
+y 485
 w 100
 h 20
 controlPv "$(P)$(R)SortSize"
@@ -857,7 +921,7 @@ major 4
 minor 7
 release 0
 x 276
-y 461
+y 511
 w 100
 h 18
 controlPv "$(P)$(R)DisorderedArrays_RBV"
@@ -881,7 +945,7 @@ major 4
 minor 1
 release 1
 x 40
-y 460
+y 510
 w 120
 h 20
 font "helvetica-medium-r-14.0"
@@ -1113,7 +1177,7 @@ release 0
 x 390
 y 30
 w 380
-h 530
+h 580
 lineColor rgb 0 0 0
 fillColor rgb 0 0 0
 lineWidth 0
@@ -1458,7 +1522,7 @@ major 4
 minor 1
 release 1
 x 10
-y 485
+y 535
 w 150
 h 20
 font "helvetica-medium-r-14.0"
@@ -1478,7 +1542,7 @@ major 4
 minor 0
 release 0
 x 50
-y 535
+y 585
 w 220
 h 20
 
@@ -1491,7 +1555,7 @@ major 4
 minor 1
 release 1
 x 50
-y 535
+y 585
 w 110
 h 20
 font "helvetica-medium-r-14.0"
@@ -1516,7 +1580,7 @@ major 4
 minor 7
 release 0
 x 276
-y 486
+y 536
 w 100
 h 18
 controlPv "$(P)$(R)ArrayCallbacks_RBV"
@@ -1541,7 +1605,7 @@ major 4
 minor 1
 release 1
 x 23
-y 510
+y 560
 w 140
 h 20
 font "helvetica-medium-r-14.0"
@@ -1969,6 +2033,51 @@ indicatorPv "$(P)$(R)EnableCallbacks"
 font "helvetica-medium-r-12.0"
 endObjectProperties
 
+# (Message Button)
+object activeMessageButtonClass
+beginObjectProperties
+major 4
+minor 0
+release 0
+x 170
+y 410
+w 100
+h 20
+fgColor rgb 0 0 0
+onColor rgb 29440 57088 65280
+offColor rgb 29440 57088 65280
+topShadowColor rgb 65280 65280 65280
+botShadowColor rgb 0 0 0
+controlPv "$(P)$(R)ClearQueue"
+pressValue "1"
+releaseValue 
+onLabel "Clear"
+offLabel "Clear"
+3d
+useEnumNumeric
+font "helvetica-medium-r-12.0"
+endObjectProperties
+
+# (Menu Button)
+object activeMenuButtonClass
+beginObjectProperties
+major 4
+minor 0
+release 0
+x 170
+y 385
+w 100
+h 20
+fgColor rgb 0 0 0
+bgColor rgb 29440 57088 65280
+inconsistentColor rgb 17920 17920 17920
+topShadowColor rgb 55808 55808 55808
+botShadowColor rgb 17920 17920 17920
+controlPv "$(P)$(R)ClearQueueOnDisable"
+indicatorPv "$(P)$(R)ClearQueueOnDisable"
+font "helvetica-medium-r-12.0"
+endObjectProperties
+
 # (Menu Button)
 object activeMenuButtonClass
 beginObjectProperties
@@ -1996,7 +2105,7 @@ major 4
 minor 0
 release 0
 x 170
-y 385
+y 435
 w 100
 h 20
 fgColor rgb 0 0 0
@@ -2016,7 +2125,7 @@ major 4
 minor 0
 release 0
 x 170
-y 460
+y 510
 w 100
 h 20
 fgColor rgb 0 0 0
@@ -2115,7 +2224,7 @@ major 4
 minor 0
 release 0
 x 50
-y 535
+y 585
 w 220
 h 20
 
@@ -2128,7 +2237,7 @@ major 4
 minor 0
 release 0
 x 170
-y 535
+y 585
 w 100
 h 20
 fgColor rgb 0 0 0
@@ -2165,7 +2274,7 @@ major 4
 minor 0
 release 0
 x 170
-y 485
+y 535
 w 100
 h 20
 fgColor rgb 0 0 0
@@ -2185,7 +2294,7 @@ major 4
 minor 0
 release 0
 x 170
-y 510
+y 560
 w 100
 h 20
 fgColor rgb 0 0 0
