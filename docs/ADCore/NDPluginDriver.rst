@@ -83,6 +83,22 @@ following table.
     - QUEUE_FREE
     - $(P)$(R)QueueFree
     - longin
+  * - asynInt32
+    - r/w
+    - Writing 1 to this record releases all NDArrays waiting in the input queue without
+      processing them. Arrays currently being processed are not affected. The dropped
+      arrays are added to DroppedArrays.
+    - CLEAR_QUEUE
+    - $(P)$(R)ClearQueue
+    - bo
+  * - asynInt32
+    - r/w
+    - Controls what happens to NDArrays waiting in the input queue when EnableCallbacks
+      is set to Disable. Disable (0, default) = the plugin continues to process them,
+      Enable (1) = they are released without being processed, as with ClearQueue.
+    - CLEAR_QUEUE_ON_DISABLE
+    - $(P)$(R)ClearQueueOnDisable, $(P)$(R)ClearQueueOnDisable_RBV
+    - bo, bi
   * - N/A
     - r/o
     - The number of used queue elements.
@@ -161,7 +177,7 @@ following table.
     - Enable (1) or disable (0) callbacks from the driver to this plugin. If callbacks
       are disabled then the plugin will normally be idle and consume no CPU resources.
       When disabling the plugin it will continue to process any NDArrays that are already
-      in the queue.
+      in the queue, unless ClearQueueOnDisable is set to Enable.
     - ENABLE_CALLBACKS
     - $(P)$(R)EnableCallbacks, $(P)$(R)EnableCallbacks_RBV
     - bo, bi

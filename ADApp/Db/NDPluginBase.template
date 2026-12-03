@@ -261,6 +261,32 @@ record(longin, "$(P)$(R)QueueFree")
     field(SCAN, "$(SCANRATE=I/O Intr)")
 }
 
+record(bo, "$(P)$(R)ClearQueue")
+{
+    field(DTYP, "asynInt32")
+    field(OUT,  "@asyn($(PORT),$(ADDR=0),$(TIMEOUT=1))CLEAR_QUEUE")
+}
+
+record(bo, "$(P)$(R)ClearQueueOnDisable")
+{
+    field(PINI, "YES")
+    field(DTYP, "asynInt32")
+    field(OUT,  "@asyn($(PORT),$(ADDR=0),$(TIMEOUT=1))CLEAR_QUEUE_ON_DISABLE")
+    field(ZNAM, "Disable")
+    field(ONAM, "Enable")
+    field(VAL,  "0")
+    info(autosaveFields, "VAL")
+}
+
+record(bi, "$(P)$(R)ClearQueueOnDisable_RBV")
+{
+    field(DTYP, "asynInt32")
+    field(INP,  "@asyn($(PORT),$(ADDR=0),$(TIMEOUT=1))CLEAR_QUEUE_ON_DISABLE")
+    field(ZNAM, "Disable")
+    field(ONAM, "Enable")
+    field(SCAN, "I/O Intr")
+}
+
 # Display the fill level on the plugins input queue
 record(calc, "$(P)$(R)QueueUse") {
     field(CALC, "A-B")
