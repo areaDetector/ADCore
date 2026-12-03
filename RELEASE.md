@@ -24,6 +24,14 @@ files respectively, in the configure/ directory of the appropriate release of th
 ### Fixes for Github Actions
   * Fixed problem with TIRPC in asyn.
   * Updated from windows-2019 to windows-2022.
+  * Build C code with -std=gnu17 on Linux, since GCC 15 defaults to C23 which breaks
+    K&R-style declarations in EPICS base 3.15 and ADSupport.
+
+### commonDriverMakefile
+  * No longer links boost_system when WITH_BOOST=YES. ADCore does not use Boost.System,
+    which has been header-only since Boost 1.69, and Boost 1.89 removed the library entirely.
+    Drivers that use Boost.System with Boost older than 1.69 must now link it themselves,
+    e.g. `PROD_SYS_LIBS += boost_system`.
   
 ### New NDPluginPvxs plugin
   * This is similar NDPluginPva except that it uses the external PVXS library
