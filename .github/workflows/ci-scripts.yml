@@ -21,6 +21,9 @@ jobs:
       BASE: ${{ matrix.base }}
       SET: ${{ matrix.deps }}
       EXTRA: ${{ matrix.extra }}
+      # GCC 15 defaults to C23, which breaks K&R-style declarations in Base 3.15 (flex)
+      # and ADSupport (szip). USR_CFLAGS is written to Base's CONFIG_SITE, so it applies to all deps.
+      USR_CFLAGS: ${{ startsWith(matrix.os, 'ubuntu') && '-std=gnu17' || '' }}
 
     strategy:
       fail-fast: false
