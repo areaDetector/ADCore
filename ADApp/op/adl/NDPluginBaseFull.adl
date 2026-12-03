@@ -8,7 +8,7 @@ display {
 		x=399
 		y=92
 		width=775
-		height=565
+		height=615
 	}
 	clr=14
 	bclr=4
@@ -364,7 +364,7 @@ rectangle {
 		x=5
 		y=30
 		width=380
-		height=530
+		height=580
 	}
 	"basic attribute" {
 		clr=14
@@ -396,6 +396,76 @@ text {
 		clr=54
 		bclr=4
 	}
+	limits {
+	}
+}
+text {
+	object {
+		x=10
+		y=410
+		width=150
+		height=20
+	}
+	"basic attribute" {
+		clr=14
+	}
+	textix="Clear queue"
+	align="horiz. right"
+}
+"message button" {
+	object {
+		x=170
+		y=410
+		width=100
+		height=20
+	}
+	control {
+		chan="$(P)$(R)ClearQueue"
+		clr=14
+		bclr=51
+	}
+	label="Clear"
+	press_msg="1"
+}
+text {
+	object {
+		x=5
+		y=385
+		width=155
+		height=20
+	}
+	"basic attribute" {
+		clr=14
+	}
+	textix="Clear on disable"
+	align="horiz. right"
+}
+menu {
+	object {
+		x=170
+		y=385
+		width=100
+		height=20
+	}
+	control {
+		chan="$(P)$(R)ClearQueueOnDisable"
+		clr=14
+		bclr=51
+	}
+}
+"text update" {
+	object {
+		x=276
+		y=386
+		width=100
+		height=18
+	}
+	monitor {
+		chan="$(P)$(R)ClearQueueOnDisable_RBV"
+		clr=54
+		bclr=4
+	}
+	format="string"
 	limits {
 	}
 }
@@ -444,7 +514,7 @@ menu {
 text {
 	object {
 		x=70
-		y=385
+		y=435
 		width=90
 		height=20
 	}
@@ -457,7 +527,7 @@ text {
 menu {
 	object {
 		x=170
-		y=385
+		y=435
 		width=100
 		height=20
 	}
@@ -470,7 +540,7 @@ menu {
 "text update" {
 	object {
 		x=276
-		y=386
+		y=436
 		width=100
 		height=18
 	}
@@ -529,7 +599,7 @@ text {
 "text entry" {
 	object {
 		x=170
-		y=410
+		y=460
 		width=100
 		height=20
 	}
@@ -544,7 +614,7 @@ text {
 "text update" {
 	object {
 		x=276
-		y=411
+		y=461
 		width=100
 		height=18
 	}
@@ -559,7 +629,7 @@ text {
 text {
 	object {
 		x=70
-		y=410
+		y=460
 		width=90
 		height=20
 	}
@@ -616,7 +686,7 @@ text {
 text {
 	object {
 		x=20
-		y=435
+		y=485
 		width=140
 		height=20
 	}
@@ -629,7 +699,7 @@ text {
 "text update" {
 	object {
 		x=276
-		y=435
+		y=485
 		width=100
 		height=18
 	}
@@ -645,7 +715,7 @@ text {
 "text entry" {
 	object {
 		x=170
-		y=435
+		y=485
 		width=100
 		height=20
 	}
@@ -660,7 +730,7 @@ text {
 "text update" {
 	object {
 		x=276
-		y=461
+		y=511
 		width=100
 		height=18
 	}
@@ -675,7 +745,7 @@ text {
 text {
 	object {
 		x=40
-		y=460
+		y=510
 		width=120
 		height=20
 	}
@@ -688,7 +758,7 @@ text {
 "message button" {
 	object {
 		x=170
-		y=460
+		y=510
 		width=100
 		height=20
 	}
@@ -836,7 +906,7 @@ rectangle {
 		x=390
 		y=30
 		width=380
-		height=530
+		height=580
 	}
 	"basic attribute" {
 		clr=14
@@ -1105,7 +1175,7 @@ text {
 text {
 	object {
 		x=10
-		y=485
+		y=535
 		width=150
 		height=20
 	}
@@ -1118,7 +1188,7 @@ text {
 composite {
 	object {
 		x=50
-		y=535
+		y=585
 		width=220
 		height=20
 	}
@@ -1127,7 +1197,7 @@ composite {
 		"related display" {
 			object {
 				x=170
-				y=535
+				y=585
 				width=100
 				height=20
 			}
@@ -1142,7 +1212,7 @@ composite {
 		text {
 			object {
 				x=50
-				y=535
+				y=585
 				width=110
 				height=20
 			}
@@ -1157,7 +1227,7 @@ composite {
 menu {
 	object {
 		x=170
-		y=485
+		y=535
 		width=100
 		height=20
 	}
@@ -1170,7 +1240,7 @@ menu {
 "text update" {
 	object {
 		x=276
-		y=486
+		y=536
 		width=100
 		height=18
 	}
@@ -1187,7 +1257,7 @@ menu {
 text {
 	object {
 		x=23
-		y=510
+		y=560
 		width=140
 		height=20
 	}
@@ -1200,7 +1270,7 @@ text {
 "message button" {
 	object {
 		x=170
-		y=510
+		y=560
 		width=100
 		height=20
 	}
