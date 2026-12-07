@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--Saved on 2024-03-25 15:22:26 by epics-->
 <display version="2.0.0">
   <name>NDProcess</name>
   <x>10</x>
@@ -282,13 +281,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #61</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)ResetFilter</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)ResetFilter</pv_name>
     <text>Reset</text>
     <x>937</x>
@@ -1523,13 +1515,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #326</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)SaveFlatField</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)SaveFlatField</pv_name>
     <text>Save</text>
     <x>582</x>
@@ -1807,13 +1792,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #383</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)AutoOffsetScale</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)AutoOffsetScale</pv_name>
     <text>Auto calc</text>
     <x>582</x>
@@ -1839,13 +1817,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #389</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)SaveBackground</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)SaveBackground</pv_name>
     <text>Save</text>
     <x>582</x>
@@ -1894,13 +1865,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #399</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)ReadBackgroundTIFFSeq.PROC</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)ReadBackgroundTIFFSeq.PROC</pv_name>
     <text>Read</text>
     <x>582</x>
@@ -1916,12 +1880,12 @@
     <name>related display #402</name>
     <actions>
       <action type="open_display">
+        <description>TIFF file setup</description>
         <file>NDProcessTIFF.opi</file>
         <macros>
           <R>$(R)TIFF:</R>
         </macros>
         <target>tab</target>
-        <description>TIFF file setup</description>
       </action>
     </actions>
     <text>Setup</text>
@@ -1948,13 +1912,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #408</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)ReadFlatFieldTIFFSeq</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)ReadFlatFieldTIFFSeq</pv_name>
     <text>Read</text>
     <x>582</x>
@@ -1970,12 +1927,12 @@
     <name>related display #411</name>
     <actions>
       <action type="open_display">
+        <description>TIFF file setup</description>
         <file>NDProcessTIFF.opi</file>
         <macros>
           <R>$(R)TIFF:</R>
         </macros>
         <target>tab</target>
-        <description>TIFF file setup</description>
       </action>
     </actions>
     <text>Setup</text>
@@ -2036,7 +1993,7 @@
     </background_color>
     <border_alarm_sensitive>false</border_alarm_sensitive>
   </widget>
-  <widget type="group" version="2.0.0">
+  <widget type="group" version="3.0.0">
     <name>composite #424</name>
     <x>442</x>
     <y>610</y>

@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--Saved on 2024-03-25 15:22:23 by epics-->
 <display version="2.0.0">
   <name>NDFFTTimeSeriesPlot</name>
   <x>613</x>
@@ -152,13 +151,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #27</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(RTS)TSAcquire</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(RTS)TSAcquire</pv_name>
     <text>Erase/Start</text>
     <x>101</x>
@@ -172,13 +164,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #30</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(RTS)TSAcquire</pv_name>
-        <value>0</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(RTS)TSAcquire</pv_name>
     <text>Stop</text>
     <x>191</x>
@@ -298,13 +283,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #57</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(RTS)TSRead</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(RTS)TSRead</pv_name>
     <text>Read</text>
     <x>190</x>
@@ -407,7 +385,7 @@
     <show_units>false</show_units>
     <border_alarm_sensitive>false</border_alarm_sensitive>
   </widget>
-  <widget type="group" version="2.0.0">
+  <widget type="group" version="3.0.0">
     <name>composite #80</name>
     <x>190</x>
     <y>390</y>
@@ -442,17 +420,17 @@
     <name>related display #89</name>
     <actions>
       <action type="open_display">
+        <description>Time series plugin</description>
         <file>NDPluginTimeSeries.opi</file>
         <macros>
           <R>$(RTS)</R>
         </macros>
         <target>tab</target>
-        <description>Time series plugin</description>
       </action>
       <action type="open_display">
+        <description>FFT plugin</description>
         <file>NDFFT.opi</file>
         <target>tab</target>
-        <description>FFT plugin</description>
       </action>
     </actions>
     <text>More</text>

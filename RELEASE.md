@@ -24,6 +24,21 @@ files respectively, in the configure/ directory of the appropriate release of th
 ### Fixes for Github Actions
   * Fixed problem with TIRPC in asyn.
   * Updated from windows-2019 to windows-2022.
+  * Build C code with -std=gnu17 on Linux, since GCC 15 defaults to C23 which breaks
+    K&R-style declarations in EPICS base 3.15 and ADSupport.
+
+### commonDriverMakefile
+  * No longer links boost_system when WITH_BOOST=YES. ADCore does not use Boost.System,
+    which has been header-only since Boost 1.69, and Boost 1.89 removed the library entirely.
+    Drivers that use Boost.System with Boost older than 1.69 must now link it themselves,
+    e.g. `PROD_SYS_LIBS += boost_system`.
+
+### NDPluginDriver
+  * New ClearQueue record. Writing 1 releases all NDArrays waiting in the input queue
+    without processing them, and adds them to DroppedArrays.
+  * New ClearQueueOnDisable and ClearQueueOnDisable_RBV records. When set to Enable,
+    disabling callbacks (EnableCallbacks=0) also clears the input queue. The default is
+    Disable, which keeps the previous behavior of processing any NDArrays already in the queue.
   
 ### New NDPluginPvxs plugin
   * This is similar NDPluginPva except that it uses the external PVXS library
@@ -45,6 +60,12 @@ files respectively, in the configure/ directory of the appropriate release of th
 
 ### NDFileHDF
   * Added support for direct chunk write for NDArrays compressed with the lz4hd5 codec.
+
+### Plugin SDK versions
+  * Plugins that use third-party libraries (NDFileHDF5, NDFileJPEG, NDFileMagick, NDFileNetCDF,
+    NDFileNexus, NDFileTIFF, NDPluginPva, NDPluginPvxs) now report the library version in SDKVersion_RBV.
+  * NDFileHDF5 no longer includes the HDF5 library version in PluginType_RBV.
+  * Added SDKVersion_RBV to the NDPluginBaseFull screen.
     
 ### Database template files
   * Fixed record names in NDROIStat.template to avoid record name duplication.

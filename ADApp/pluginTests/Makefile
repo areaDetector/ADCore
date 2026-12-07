@@ -69,6 +69,7 @@ ifeq ($(WITH_BOOST),YES)
     plugin-test_SRCS += test_NDPluginBadPixel.cpp
   endif
   plugin-test_SRCS += test_NDArrayPool.cpp
+  plugin-test_SRCS += test_NDPluginDriver.cpp
 
   # Add tests for new plugins like this:
   #plugin-test_SRCS += test_<plugin name>.cpp
