@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--Saved on 2024-03-25 15:22:25 by epics-->
 <display version="2.0.0">
   <name>NDPluginAttribute8</name>
   <x>411</x>
@@ -651,13 +650,13 @@
     <name>related display #120</name>
     <actions>
       <action type="open_display">
+        <description>Time series</description>
         <file>NDStatsTimeSeriesPlot.opi</file>
         <macros>
           <R>$(R)TS:</R>
           <RN>$(R)$(A1)TSArrayValue</RN>
         </macros>
         <target>tab</target>
-        <description>Time series</description>
       </action>
     </actions>
     <text></text>
@@ -674,13 +673,13 @@
     <name>related display #123</name>
     <actions>
       <action type="open_display">
+        <description>Time series</description>
         <file>NDStatsTimeSeriesPlot.opi</file>
         <macros>
           <R>$(R)TS:</R>
           <RN>$(R)$(A2)TSArrayValue</RN>
         </macros>
         <target>tab</target>
-        <description>Time series</description>
       </action>
     </actions>
     <text></text>
@@ -697,13 +696,13 @@
     <name>related display #126</name>
     <actions>
       <action type="open_display">
+        <description>Time series</description>
         <file>NDStatsTimeSeriesPlot.opi</file>
         <macros>
           <R>$(R)TS:</R>
           <RN>$(R)$(A3)TSArrayValue</RN>
         </macros>
         <target>tab</target>
-        <description>Time series</description>
       </action>
     </actions>
     <text></text>
@@ -720,13 +719,13 @@
     <name>related display #129</name>
     <actions>
       <action type="open_display">
+        <description>Time series</description>
         <file>NDStatsTimeSeriesPlot.opi</file>
         <macros>
           <R>$(R)TS:</R>
           <RN>$(R)$(A4)TSArrayValue</RN>
         </macros>
         <target>tab</target>
-        <description>Time series</description>
       </action>
     </actions>
     <text></text>
@@ -743,13 +742,13 @@
     <name>related display #132</name>
     <actions>
       <action type="open_display">
+        <description>Time series</description>
         <file>NDStatsTimeSeriesPlot.opi</file>
         <macros>
           <R>$(R)TS:</R>
           <RN>$(R)$(A5)TSArrayValue</RN>
         </macros>
         <target>tab</target>
-        <description>Time series</description>
       </action>
     </actions>
     <text></text>
@@ -766,13 +765,13 @@
     <name>related display #135</name>
     <actions>
       <action type="open_display">
+        <description>Time series</description>
         <file>NDStatsTimeSeriesPlot.opi</file>
         <macros>
           <R>$(R)TS:</R>
           <RN>$(R)$(A6)TSArrayValue</RN>
         </macros>
         <target>tab</target>
-        <description>Time series</description>
       </action>
     </actions>
     <text></text>
@@ -789,13 +788,13 @@
     <name>related display #138</name>
     <actions>
       <action type="open_display">
+        <description>Time series</description>
         <file>NDStatsTimeSeriesPlot.opi</file>
         <macros>
           <R>$(R)TS:</R>
           <RN>$(R)$(A7)TSArrayValue</RN>
         </macros>
         <target>tab</target>
-        <description>Time series</description>
       </action>
     </actions>
     <text></text>
@@ -812,13 +811,13 @@
     <name>related display #141</name>
     <actions>
       <action type="open_display">
+        <description>Time series</description>
         <file>NDStatsTimeSeriesPlot.opi</file>
         <macros>
           <R>$(R)TS:</R>
           <RN>$(R)$(A8)TSArrayValue</RN>
         </macros>
         <target>tab</target>
-        <description>Time series</description>
       </action>
     </actions>
     <text></text>
@@ -831,7 +830,7 @@
       </color>
     </background_color>
   </widget>
-  <widget type="group" version="2.0.0">
+  <widget type="group" version="3.0.0">
     <name>composite #144</name>
     <x>40</x>
     <y>70</y>
@@ -1115,7 +1114,7 @@
     </foreground_color>
     <horizontal_alignment>2</horizontal_alignment>
   </widget>
-  <widget type="group" version="2.0.0">
+  <widget type="group" version="3.0.0">
     <name>composite #206</name>
     <x>285</x>
     <y>275</y>
@@ -1218,13 +1217,6 @@
     </widget>
     <widget type="action_button" version="3.0.0">
       <name>message button #228</name>
-      <actions>
-        <action type="write_pv">
-          <pv_name>$(P)$(R)TS:TSRead.PROC</pv_name>
-          <value>1</value>
-          <description>Write</description>
-        </action>
-      </actions>
       <pv_name>$(P)$(R)TS:TSRead.PROC</pv_name>
       <text>Read</text>
       <x>281</x>
@@ -1281,13 +1273,6 @@
     </widget>
     <widget type="action_button" version="3.0.0">
       <name>message button #241</name>
-      <actions>
-        <action type="write_pv">
-          <pv_name>$(P)$(R)TS:TSAcquire</pv_name>
-          <value>1</value>
-          <description>Write</description>
-        </action>
-      </actions>
       <pv_name>$(P)$(R)TS:TSAcquire</pv_name>
       <text>Erase/Start</text>
       <x>101</x>
@@ -1301,13 +1286,6 @@
     </widget>
     <widget type="action_button" version="3.0.0">
       <name>message button #244</name>
-      <actions>
-        <action type="write_pv">
-          <pv_name>$(P)$(R)TS:TSAcquire</pv_name>
-          <value>0</value>
-          <description>Write</description>
-        </action>
-      </actions>
       <pv_name>$(P)$(R)TS:TSAcquire</pv_name>
       <text>Stop</text>
       <x>196</x>
@@ -1357,12 +1335,12 @@
       <name>related display #254</name>
       <actions>
         <action type="open_display">
+          <description>Time series control</description>
           <file>NDPluginTimeSeries.opi</file>
           <macros>
             <R>$(R)TS:</R>
           </macros>
           <target>tab</target>
-          <description>Time series control</description>
         </action>
       </actions>
       <text>More</text>
@@ -1400,7 +1378,7 @@
       <border_alarm_sensitive>false</border_alarm_sensitive>
     </widget>
   </widget>
-  <widget type="group" version="2.0.0">
+  <widget type="group" version="3.0.0">
     <name>composite #263</name>
     <x>20</x>
     <y>415</y>
@@ -1410,13 +1388,6 @@
     <transparent>true</transparent>
     <widget type="action_button" version="3.0.0">
       <name>message button #266</name>
-      <actions>
-        <action type="write_pv">
-          <pv_name>$(P)$(R)Reset</pv_name>
-          <value>1</value>
-          <description>Write</description>
-        </action>
-      </actions>
       <pv_name>$(P)$(R)Reset</pv_name>
       <text>Reset</text>
       <x>55</x>

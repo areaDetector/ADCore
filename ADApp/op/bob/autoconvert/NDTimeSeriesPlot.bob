@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--Saved on 2024-03-25 15:22:28 by epics-->
 <display version="2.0.0">
   <name>NDTimeSeriesPlot</name>
   <x>370</x>
@@ -116,13 +115,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #20</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)TSAcquire</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)TSAcquire</pv_name>
     <text>Erase/Start</text>
     <x>101</x>
@@ -136,13 +128,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #23</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)TSAcquire</pv_name>
-        <value>0</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)TSAcquire</pv_name>
     <text>Stop</text>
     <x>191</x>
@@ -298,13 +283,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #57</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)TSRead</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)TSRead</pv_name>
     <text>Read</text>
     <x>190</x>
@@ -411,9 +389,9 @@
     <name>related display #80</name>
     <actions>
       <action type="open_display">
+        <description>Time series plugin</description>
         <file>NDPluginTimeSeries.opi</file>
         <target>tab</target>
-        <description>Time series plugin</description>
       </action>
     </actions>
     <text>More</text>

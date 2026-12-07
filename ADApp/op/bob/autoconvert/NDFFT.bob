@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--Saved on 2024-03-25 15:22:23 by epics-->
 <display version="2.0.0">
   <name>NDFFT</name>
   <x>362</x>
@@ -96,38 +95,38 @@
     <name>related display #23</name>
     <actions>
       <action type="open_display">
+        <description>Time series</description>
         <file>NDFFTTimeSeriesPlot.opi</file>
         <target>tab</target>
-        <description>Time series</description>
       </action>
       <action type="open_display">
+        <description>FFT abs. value</description>
         <file>NDFFTFreqSpectrumPlot.opi</file>
         <macros>
           <S>FFTAbsValue</S>
         </macros>
         <target>tab</target>
-        <description>FFT abs. value</description>
       </action>
       <action type="open_display">
+        <description>FFT real</description>
         <file>NDFFTFreqSpectrumPlot.opi</file>
         <macros>
           <S>FFTReal</S>
         </macros>
         <target>tab</target>
-        <description>FFT real</description>
       </action>
       <action type="open_display">
+        <description>FFT Imaginary</description>
         <file>NDFFTFreqSpectrumPlot.opi</file>
         <macros>
           <S>FFTImaginary</S>
         </macros>
         <target>tab</target>
-        <description>FFT Imaginary</description>
       </action>
       <action type="open_display">
+        <description>Combined</description>
         <file>NDFFTPlotAll.opi</file>
         <target>tab</target>
-        <description>Combined</description>
       </action>
       <action type="open_display">
         <file>l</file>
@@ -290,13 +289,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #73</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)FFTResetAverage</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)FFTResetAverage</pv_name>
     <text>Reset average</text>
     <x>200</x>

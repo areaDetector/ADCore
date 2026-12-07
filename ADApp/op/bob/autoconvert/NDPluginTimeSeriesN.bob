@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--Saved on 2024-03-25 15:22:26 by epics-->
 <display version="2.0.0">
   <name>NDPluginTimeSeriesN</name>
   <x>768</x>
@@ -266,13 +265,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #57</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)TSControl</pv_name>
-        <value>3</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)TSControl</pv_name>
     <text>Read</text>
     <x>269</x>
@@ -298,13 +290,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #63</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)TSControl</pv_name>
-        <value>0</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)TSControl</pv_name>
     <text>Erase/Start</text>
     <x>11</x>
@@ -318,13 +303,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #66</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)TSControl</pv_name>
-        <value>2</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)TSControl</pv_name>
     <text>Stop</text>
     <x>106</x>
@@ -338,13 +316,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #69</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)TSControl</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)TSControl</pv_name>
     <text>Start</text>
     <x>171</x>
@@ -425,44 +396,44 @@
     <name>related display #86</name>
     <actions>
       <action type="open_display">
+        <description>Time series minimum</description>
         <file>NDTimeSeries.opi</file>
         <macros>
           <PLT>$(ROI)TSMinValue</PLT>
         </macros>
         <target>tab</target>
-        <description>Time series minimum</description>
       </action>
       <action type="open_display">
+        <description>Time series maximum</description>
         <file>NDTimeSeries.opi</file>
         <macros>
           <PLT>$(ROI)TSMaxValue</PLT>
         </macros>
         <target>tab</target>
-        <description>Time series maximum</description>
       </action>
       <action type="open_display">
+        <description>Time series mean</description>
         <file>NDTimeSeries.opi</file>
         <macros>
           <PLT>$(ROI)TSMeanValue</PLT>
         </macros>
         <target>tab</target>
-        <description>Time series mean</description>
       </action>
       <action type="open_display">
+        <description>Time series total</description>
         <file>NDTimeSeries.opi</file>
         <macros>
           <PLT>$(ROI)TSTotal</PLT>
         </macros>
         <target>tab</target>
-        <description>Time series total</description>
       </action>
       <action type="open_display">
+        <description>Time series net</description>
         <file>NDTimeSeries.opi</file>
         <macros>
           <PLT>$(ROI)TSNet</PLT>
         </macros>
         <target>tab</target>
-        <description>Time series net</description>
       </action>
     </actions>
     <text></text>

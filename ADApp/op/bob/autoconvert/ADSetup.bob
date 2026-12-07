@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--Saved on 2024-03-25 15:22:21 by epics-->
 <display version="2.0.0">
   <name>ADSetup</name>
   <x>389</x>
@@ -74,17 +73,17 @@
     <name>related display #18</name>
     <actions>
       <action type="open_display">
+        <description>asyn record</description>
         <file>asynRecord.opi</file>
         <macros>
           <R>$(R)AsynIO</R>
         </macros>
         <target>tab</target>
-        <description>asyn record</description>
       </action>
       <action type="open_display">
+        <description>Save restore status</description>
         <file>save_restoreStatus_more.opi</file>
         <target>tab</target>
-        <description>Save restore status</description>
       </action>
     </actions>
     <text></text>
@@ -110,13 +109,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #25</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)AsynIO.CNCT</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)AsynIO.CNCT</pv_name>
     <text>Connect</text>
     <x>166</x>
@@ -130,13 +122,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #28</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)AsynIO.CNCT</pv_name>
-        <value>0</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)AsynIO.CNCT</pv_name>
     <text>Disconnect</text>
     <x>251</x>

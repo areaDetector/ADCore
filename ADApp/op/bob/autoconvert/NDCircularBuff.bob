@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--Saved on 2024-03-25 15:22:22 by epics-->
 <display version="2.0.0">
   <name>NDCircularBuff</name>
   <x>332</x>
@@ -766,13 +765,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #160</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)ArrayCounter</pv_name>
-        <value>0</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)ArrayCounter</pv_name>
     <text>Reset to 0</text>
     <x>172</x>
@@ -785,13 +777,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #163</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)DroppedArrays</pv_name>
-        <value>0</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)DroppedArrays</pv_name>
     <text>Reset to 0</text>
     <x>172</x>
@@ -902,17 +887,17 @@
     <name>related display #187</name>
     <actions>
       <action type="open_display">
+        <description>NDPluginBase Full</description>
         <file>NDPluginBaseFull.opi</file>
         <target>tab</target>
-        <description>NDPluginBase Full</description>
       </action>
       <action type="open_display">
+        <description>asynRecord</description>
         <file>asynRecord.opi</file>
         <macros>
           <R>$(R)AsynIO</R>
         </macros>
         <target>tab</target>
-        <description>asynRecord</description>
       </action>
     </actions>
     <text></text>
@@ -983,13 +968,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #204</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)ProcessPlugin</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)ProcessPlugin</pv_name>
     <text>Process</text>
     <x>172</x>
@@ -1550,9 +1528,9 @@
     <name>related display #318</name>
     <actions>
       <action type="open_display">
+        <description>Help</description>
         <file>NDCircularBuffHelp.opi</file>
         <target>tab</target>
-        <description>Help</description>
       </action>
     </actions>
     <text>Help</text>
@@ -1637,13 +1615,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #335</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)Capture</pv_name>
-        <value>0</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)Capture</pv_name>
     <text>Stop</text>
     <x>565</x>
@@ -1657,13 +1628,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #338</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)Capture</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)Capture</pv_name>
     <text>Start</text>
     <x>465</x>
@@ -1677,13 +1641,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #341</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)Trigger</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)Trigger</pv_name>
     <text>Trigger</text>
     <x>665</x>

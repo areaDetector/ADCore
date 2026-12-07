@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--Saved on 2024-03-25 15:22:27 by epics-->
 <display version="2.0.0">
   <name>NDROIStat</name>
   <x>626</x>
@@ -51,13 +50,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #14</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)ResetAll</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)ResetAll</pv_name>
     <text>Reset All</text>
     <x>530</x>
@@ -166,13 +158,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #36</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)TSControl</pv_name>
-        <value>3</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)TSControl</pv_name>
     <text>Read</text>
     <x>681</x>
@@ -198,13 +183,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #42</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)TSControl</pv_name>
-        <value>0</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)TSControl</pv_name>
     <text>Erase/Start</text>
     <x>423</x>
@@ -218,13 +196,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #45</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)TSControl</pv_name>
-        <value>2</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)TSControl</pv_name>
     <text>Stop</text>
     <x>518</x>
@@ -238,13 +209,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #48</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)TSControl</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)TSControl</pv_name>
     <text>Start</text>
     <x>583</x>
@@ -330,68 +294,68 @@
     <name>related display #65</name>
     <actions>
       <action type="open_display">
+        <description>ROI 0</description>
         <file>NDROIStatN.opi</file>
         <macros>
           <ROI>1:</ROI>
         </macros>
         <target>tab</target>
-        <description>ROI 0</description>
       </action>
       <action type="open_display">
+        <description>ROI 1</description>
         <file>NDROIStatN.opi</file>
         <macros>
           <ROI>2:</ROI>
         </macros>
         <target>tab</target>
-        <description>ROI 1</description>
       </action>
       <action type="open_display">
+        <description>ROI 2</description>
         <file>NDROIStatN.opi</file>
         <macros>
           <ROI>3:</ROI>
         </macros>
         <target>tab</target>
-        <description>ROI 2</description>
       </action>
       <action type="open_display">
+        <description>ROI 3</description>
         <file>NDROIStatN.opi</file>
         <macros>
           <ROI>4:</ROI>
         </macros>
         <target>tab</target>
-        <description>ROI 3</description>
       </action>
       <action type="open_display">
+        <description>ROI 4</description>
         <file>NDROIStatN.opi</file>
         <macros>
           <ROI>5:</ROI>
         </macros>
         <target>tab</target>
-        <description>ROI 4</description>
       </action>
       <action type="open_display">
+        <description>ROI 5</description>
         <file>NDROIStatN.opi</file>
         <macros>
           <ROI>6:</ROI>
         </macros>
         <target>tab</target>
-        <description>ROI 5</description>
       </action>
       <action type="open_display">
+        <description>ROI 6</description>
         <file>NDROIStatN.opi</file>
         <macros>
           <ROI>7:</ROI>
         </macros>
         <target>tab</target>
-        <description>ROI 6</description>
       </action>
       <action type="open_display">
+        <description>ROI 7</description>
         <file>NDROIStatN.opi</file>
         <macros>
           <ROI>8:</ROI>
         </macros>
         <target>tab</target>
-        <description>ROI 7</description>
       </action>
     </actions>
     <text>Individual ROIs</text>
@@ -420,6 +384,7 @@
     <name>related display #78</name>
     <actions>
       <action type="open_display">
+        <description>ROIS 1-8</description>
         <file>NDROIStat8.opi</file>
         <macros>
           <ROI1>1:</ROI1>
@@ -432,9 +397,9 @@
           <ROI8>8:</ROI8>
         </macros>
         <target>tab</target>
-        <description>ROIS 1-8</description>
       </action>
       <action type="open_display">
+        <description>ROIS 9-16</description>
         <file>NDROIStat8.opi</file>
         <macros>
           <ROI1>9:</ROI1>
@@ -447,9 +412,9 @@
           <ROI8>16:</ROI8>
         </macros>
         <target>tab</target>
-        <description>ROIS 9-16</description>
       </action>
       <action type="open_display">
+        <description>ROIS 17-24</description>
         <file>NDROIStat8.opi</file>
         <macros>
           <ROI1>17:</ROI1>
@@ -462,9 +427,9 @@
           <ROI8>24:</ROI8>
         </macros>
         <target>tab</target>
-        <description>ROIS 17-24</description>
       </action>
       <action type="open_display">
+        <description>ROIS 25-32</description>
         <file>NDROIStat8.opi</file>
         <macros>
           <ROI1>25:</ROI1>
@@ -477,7 +442,6 @@
           <ROI8>32:</ROI8>
         </macros>
         <target>tab</target>
-        <description>ROIS 25-32</description>
       </action>
     </actions>
     <text>Combined ROIs</text>
