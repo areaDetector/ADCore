@@ -25,7 +25,7 @@ USR_CPPFLAGS += -DBUILDING_NDPlugin_API
 INC      += NDPluginAPI.h
 INC      += NDPluginDriver.h
 LIB_SRCS += NDPluginDriver.cpp
-ifeq ($(WITH_PLUGIN_INVENTORY), YES)
+ifeq ($(findstring YES,$(WITH_PVA) $(WITH_PVXS)), YES)
   INC      += NDPluginInventory.h
   LIB_SRCS += NDPluginInventory.cpp
   NDPluginInventory_CXXFLAGS_Linux += -std=c++11

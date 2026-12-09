@@ -145,6 +145,7 @@ NDPluginDriver::NDPluginDriver(const char *portName, int queueSize, int blocking
     createParam(NDPluginDriverExecutionTimeString,     asynParamFloat64, &NDPluginDriverExecutionTime);
     createParam(NDPluginDriverMinCallbackTimeString,   asynParamFloat64, &NDPluginDriverMinCallbackTime);
     createParam(NDPluginDriverMaxByteRateString,       asynParamFloat64, &NDPluginDriverMaxByteRate);
+    createParam(NDPluginDriverDevicePrefixString,      asynParamOctet, &NDPluginDriverDevicePrefix);
     createParam(NDPluginDriverPvPrefixString,          asynParamOctet, &NDPluginDriverPvPrefix);
 
 #ifdef WITH_PLUGIN_INVENTORY
@@ -849,9 +850,13 @@ asynStatus NDPluginDriver::writeOctet(asynUser *pasynUser, const char *value,
         this->unlock();
         connectToArrayPort();
         this->lock();
+    } else if (function == NDPluginDriverDevicePrefix) {
+#ifdef WITH_PLUGIN_INVENTORY
+        // If we are using the plugin inventory then set the prefixes in it as well
+        NDPluginInventory::setDevicePrefix(portName, value);
+#endif
     } else if (function == NDPluginDriverPvPrefix) {
 #ifdef WITH_PLUGIN_INVENTORY
-        // If we are using the plugin inventory then set the PV prefix in it as well
         NDPluginInventory::setPvPrefix(portName, value);
 #endif
     } else {

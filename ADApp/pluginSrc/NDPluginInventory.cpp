@@ -1,20 +1,21 @@
 /*
  * NDPluginInventory.cpp
  *
- * Process-wide registry of NDPlugin instances, published as a single PVAccess
- * structure keyed by plugin type.  See NDPluginInventory.h for details.
+ * Process-wide registry of NDPlugin instances, published as one PVAccess
+ * structure per PV prefix.  See NDPluginInventory.h for details.
  *
  * The PVA backend is selected at compile time: PVXS is preferred, falling back
- * to pvDatabase/pvData.  If neither WITH_PVXS nor WITH_PVA is defined the
- * registry still works but publish() is a no-op.
+ * to pvDatabase/pvData.
  */
 
 #include <algorithm>
+#include <cctype>
+#include <cstdio>
 
 #include <epicsMutex.h>
 #include <epicsGuard.h>
+#include <errlog.h>
 #include <initHooks.h>
-#include <asynPortDriver.h>
 #include <iocsh.h>
 
 #include "NDPluginInventory.h"
@@ -35,6 +36,8 @@
 namespace {
 
 using NDPluginInventory::RegisteredPlugin;
+using NDPluginInventory::InventoryNode;
+using NDPluginInventory::PluginTree;
 
 // Mutex to protect updates to the plugin registry list.
 epicsMutex& mutex() {
@@ -44,8 +47,8 @@ epicsMutex& mutex() {
 
 // Vector storing all registered plugins.  Access to this vector must be protected by the mutex.
 // Plugins are initially added with just port names at construction, and then their
-// type and PV prefix are populated later via setter functions. At iocInit() this
-// vector is restructured into a map keyed by plugin type and published as a single PVAccess structure.
+// type, device prefix and PV prefix are populated later via setter functions. At iocInit() this
+// vector is restructured into per-device-prefix plugin trees and published over PVAccess.
 std::vector<RegisteredPlugin>& registry() {
     static std::vector<RegisteredPlugin> r;
     return r;
@@ -85,6 +88,54 @@ std::string toFieldName(const std::string& type)
     }
     if (name.empty() || (name[0] >= '0' && name[0] <= '9')) name = "_" + name;
     return name;
+}
+
+bool isSeparator(char c)
+{
+    return !isalnum(static_cast<unsigned char>(c));
+}
+
+// True if child's PV prefix extends parent's by at least one whole name segment.
+bool isParentPrefix(const std::string& parent, const std::string& child)
+{
+    if (parent.empty() || parent.size() >= child.size()) return false;
+    if (child.compare(0, parent.size(), parent) != 0) return false;
+    return isSeparator(parent[parent.size() - 1]) || isSeparator(child[parent.size()]);
+}
+
+// Index of each plugin's parent (the longest matching PV prefix), or -1 for top-level plugins.
+std::vector<int> findParents(const std::vector<RegisteredPlugin>& plugins)
+{
+    std::vector<int> parents(plugins.size(), -1);
+    for (size_t i = 0; i < plugins.size(); ++i) {
+        for (size_t j = 0; j < plugins.size(); ++j) {
+            if (!isParentPrefix(plugins[j].pvPrefix, plugins[i].pvPrefix)) continue;
+            if (parents[i] < 0 || plugins[j].pvPrefix.size() > plugins[parents[i]].pvPrefix.size()) {
+                parents[i] = (int)j;
+            }
+        }
+    }
+    return parents;
+}
+
+InventoryNode buildNode(const std::vector<RegisteredPlugin>& plugins,
+                        const std::vector<int>& parents, size_t index)
+{
+    InventoryNode node;
+    node.plugin = plugins[index];
+    for (size_t i = 0; i < plugins.size(); ++i) {
+        if (parents[i] == (int)index) node.children.push_back(buildNode(plugins, parents, i));
+    }
+    return node;
+}
+
+PluginTree byType(const std::vector<InventoryNode>& nodes)
+{
+    PluginTree tree;
+    for (size_t i = 0; i < nodes.size(); ++i) {
+        tree[nodes[i].plugin.pluginType].push_back(nodes[i]);
+    }
+    return tree;
 }
 
 } // anonymous namespace
@@ -137,7 +188,22 @@ void setPluginType(const std::string& portName, const std::string& pluginType)
 }
 
 /**
- * Set the PV prefix for a registered plugin.
+ * Set the device prefix $(P) for a registered plugin.
+ *
+ * \param[in] portName The asyn port name of the plugin to update.
+ * \param[in] devicePrefix The device prefix to set for the plugin.
+ */
+void setDevicePrefix(const std::string& portName, const std::string& devicePrefix)
+{
+    epicsGuard<epicsMutex> guard(mutex());
+    std::vector<RegisteredPlugin>::iterator it = findPlugin(portName);
+    if (it != registry().end()) {
+        it->devicePrefix = devicePrefix;
+    }
+}
+
+/**
+ * Set the PV prefix $(P)$(R) for a registered plugin.
  * 
  * \param[in] portName The asyn port name of the plugin to update.
  * \param[in] pvPrefix The PV prefix to set for the plugin.
@@ -152,19 +218,35 @@ void setPvPrefix(const std::string& portName, const std::string& pvPrefix)
 }
 
 /**
- * Given the list of registered plugins, construct a mapping of plugin types to their corresponding plugins.
+ * Group the registered plugins by device prefix, then within each device nest plugins
+ * under the plugin whose PV prefix they extend, keying top-level plugins by type.
  * 
- * \return An inventory mapping plugin types to lists of registered plugins.
+ * \return The inventory keyed by device prefix.
  */
 Inventory getInventory()
 {
-    epicsGuard<epicsMutex> guard(mutex());
+    std::map<std::string, std::vector<RegisteredPlugin> > byDevice;
+    {
+        epicsGuard<epicsMutex> guard(mutex());
+        std::vector<RegisteredPlugin>& regs = registry();
+        for (std::vector<RegisteredPlugin>::const_iterator it = regs.begin(); it != regs.end(); ++it) {
+            // No prefix means the plugin's records were never loaded, so it has no PVs to advertise.
+            if (it->devicePrefix.empty()) continue;
+            RegisteredPlugin plugin = *it;
+            if (plugin.pluginType.empty()) plugin.pluginType = "Unknown";
+            byDevice[plugin.devicePrefix].push_back(plugin);
+        }
+    }
+
     Inventory inventory;
-    std::vector<RegisteredPlugin>& regs = registry();
-    for (std::vector<RegisteredPlugin>::const_iterator it = regs.begin(); it != regs.end(); ++it) {
-        RegisteredPlugin plugin = *it;
-        if (plugin.pluginType.empty()) plugin.pluginType = "Unknown";
-        inventory[plugin.pluginType].push_back(plugin);
+    for (std::map<std::string, std::vector<RegisteredPlugin> >::const_iterator it = byDevice.begin();
+         it != byDevice.end(); ++it) {
+        const std::vector<RegisteredPlugin>& plugins = it->second;
+        std::vector<int> parents = findParents(plugins);
+        PluginTree& tree = inventory[it->first];
+        for (size_t i = 0; i < plugins.size(); ++i) {
+            if (parents[i] < 0) tree[plugins[i].pluginType].push_back(buildNode(plugins, parents, i));
+        }
     }
     return inventory;
 }
@@ -197,168 +279,198 @@ private:
 
 #endif
 
-class PluginInventory : public asynPortDriver {
+class InventoryPublisher {
 public:
-    PluginInventory(const char *portName, const char *pvName)
-        : asynPortDriver(portName, 1,
-                         asynOctetMask | asynDrvUserMask, asynOctetMask,
-                         0, 1, 0, 0),
-          channelName_(pvName ? pvName : "")
+    InventoryPublisher()
+        : suffix_("Plugins_RBV")
     {
-        createParam(NDPluginInventoryPvNameString, asynParamOctet, &pvName_);
-        setStringParam(pvName_, channelName_.c_str());
-#if defined(WITH_PVXS)
-        pv_ = pvxs::server::SharedPV::buildReadonly();
-        added_ = false;
-#elif defined(WITH_PVA)
-        // Register the pvDatabase "local" provider now, at config time, so the PVA
+#if defined(WITH_PVA) && !defined(WITH_PVXS)
+        // Register the pvDatabase "local" provider now, before iocInit, so the PVA
         // server includes it when it reads EPICS_PVAS_PROVIDER_NAMES during iocInit.
         // Without this the provider is first created at publish() (after iocInit) and
         // the server never serves the inventory channel.
         epics::pvDatabase::getChannelProviderLocal();
 #endif
-        theInstance_ = this;
-        initHookRegister(&PluginInventory::initHook);
     }
 
-    // Builds the inventory structure and (re)serves it on the configured channel.
+    void setSuffix(const std::string& suffix) { suffix_ = suffix; }
+
+    // Builds one structure per device prefix and (re)serves each on $(P) + suffix.
     void publish()
     {
-        if (channelName_.empty()) return;
         NDPluginInventory::Inventory inventory = NDPluginInventory::getInventory();
-#if defined(WITH_PVXS) || defined(WITH_PVA)
-        serve(inventory);
-#else
-        (void)inventory;
-#endif
+        for (NDPluginInventory::Inventory::const_iterator it = inventory.begin();
+             it != inventory.end(); ++it) {
+            std::string channel = it->first + suffix_;
+            printf("NDPluginInventory: publishing plugin inventory on %s\n", channel.c_str());
+            serve(channel, it->second);
+        }
     }
 
 private:
-    static void initHook(initHookState state)
+
+    // Each level is a structure keyed by plugin type, then by port name, holding
+    // {portName, pvPrefix, children}.  Structures (not arrays) let every plugin
+    // have its own children type.
+#if defined(WITH_PVXS)
+    static std::vector<pvxs::Member> treeMembers(const PluginTree& tree)
     {
-        if (state == initHookAfterIocRunning && theInstance_) {
-            theInstance_->publish();
+        std::vector<pvxs::Member> types;
+        for (PluginTree::const_iterator it = tree.begin(); it != tree.end(); ++it) {
+            std::vector<pvxs::Member> ports;
+            for (size_t i = 0; i < it->second.size(); ++i) {
+                const InventoryNode& node = it->second[i];
+                ports.push_back(pvxs::members::Struct(toFieldName(node.plugin.portName), {
+                    pvxs::members::String("portName"),
+                    pvxs::members::String("pvPrefix"),
+                    pvxs::members::Struct("children", treeMembers(byType(node.children))),
+                }));
+            }
+            types.push_back(pvxs::members::Struct(toFieldName(it->first), ports));
+        }
+        return types;
+    }
+
+    static void fillTree(pvxs::Value parent, const PluginTree& tree)
+    {
+        for (PluginTree::const_iterator it = tree.begin(); it != tree.end(); ++it) {
+            pvxs::Value ports = parent[toFieldName(it->first)];
+            for (size_t i = 0; i < it->second.size(); ++i) {
+                const InventoryNode& node = it->second[i];
+                pvxs::Value elem = ports[toFieldName(node.plugin.portName)];
+                elem["portName"] = node.plugin.portName;
+                elem["pvPrefix"] = node.plugin.pvPrefix;
+                fillTree(elem["children"], byType(node.children));
+            }
         }
     }
 
-#if defined(WITH_PVXS)
-    void serve(const NDPluginInventory::Inventory& inventory)
+    void serve(const std::string& channel, const PluginTree& tree)
     {
-        using NDPluginInventory::RegisteredPlugin;
+        pvxs::Value root = pvxs::TypeDef(pvxs::TypeCode::Struct, "", treeMembers(tree)).create();
+        fillTree(root, tree);
 
-        // One member per plugin type, each a struct array of {portName, pvPrefix}.
-        std::vector<pvxs::Member> children;
-        for (NDPluginInventory::Inventory::const_iterator it = inventory.begin();
-             it != inventory.end(); ++it) {
-            std::vector<pvxs::Member> row;
-            row.push_back(pvxs::members::String("portName"));
-            row.push_back(pvxs::members::String("pvPrefix"));
-            children.push_back(pvxs::members::StructA(toFieldName(it->first), row));
+        std::map<std::string, pvxs::server::SharedPV>::iterator pv = pvs_.find(channel);
+        if (pv == pvs_.end()) {
+            pv = pvs_.insert(std::make_pair(channel, pvxs::server::SharedPV::buildReadonly())).first;
+            pvxs::ioc::server().addPV(channel, pv->second);
         }
-
-        pvxs::TypeDef def(pvxs::TypeCode::Struct, "epics:nt/NTTable:1.0", children);
-        pvxs::Value root = def.create();
-
-        for (NDPluginInventory::Inventory::const_iterator it = inventory.begin();
-             it != inventory.end(); ++it) {
-            const std::string field = toFieldName(it->first);
-            const std::vector<RegisteredPlugin>& plugins = it->second;
-            pvxs::shared_array<pvxs::Value> arr(plugins.size());
-            for (size_t i = 0; i < plugins.size(); ++i) {
-                pvxs::Value elem = root[field].allocMember();
-                elem["portName"] = plugins[i].portName;
-                elem["pvPrefix"] = plugins[i].pvPrefix;
-                arr[i] = elem;
-            }
-            root[field] = arr.freeze();
+        if (pv->second.isOpen()) {
+            pv->second.close();
         }
-
-        if (!added_) {
-            pvxs::ioc::server().addPV(channelName_, pv_);
-            added_ = true;
-        }
-        if (pv_.isOpen()) {
-            pv_.close();
-        }
-        pv_.open(root);
+        pv->second.open(root);
     }
 #elif defined(WITH_PVA)
-    void serve(const NDPluginInventory::Inventory& inventory)
+    static epics::pvData::StructureConstPtr treeType(const PluginTree& tree)
     {
         using namespace epics::pvData;
-        using NDPluginInventory::RegisteredPlugin;
-
-        FieldBuilderPtr fb = getFieldCreate()->createFieldBuilder();
-        for (NDPluginInventory::Inventory::const_iterator it = inventory.begin();
-             it != inventory.end(); ++it) {
-            fb->addNestedStructureArray(toFieldName(it->first))
-                  ->add("portName", pvString)
-                  ->add("pvPrefix", pvString)
-              ->endNested();
-        }
-        StructureConstPtr structure = fb->createStructure();
-        PVStructurePtr pvStructure = getPVDataCreate()->createPVStructure(structure);
-
-        for (NDPluginInventory::Inventory::const_iterator it = inventory.begin();
-             it != inventory.end(); ++it) {
-            const std::vector<RegisteredPlugin>& plugins = it->second;
-            PVStructureArrayPtr array = pvStructure->getSubField<PVStructureArray>(toFieldName(it->first));
-            StructureConstPtr elemType = array->getStructureArray()->getStructure();
-            PVStructureArray::svector vec(plugins.size());
-            for (size_t i = 0; i < plugins.size(); ++i) {
-                PVStructurePtr elem = getPVDataCreate()->createPVStructure(elemType);
-                elem->getSubField<PVString>("portName")->put(plugins[i].portName);
-                elem->getSubField<PVString>("pvPrefix")->put(plugins[i].pvPrefix);
-                vec[i] = elem;
+        FieldBuilderPtr types = getFieldCreate()->createFieldBuilder();
+        for (PluginTree::const_iterator it = tree.begin(); it != tree.end(); ++it) {
+            FieldBuilderPtr ports = getFieldCreate()->createFieldBuilder();
+            for (size_t i = 0; i < it->second.size(); ++i) {
+                const InventoryNode& node = it->second[i];
+                ports->add(toFieldName(node.plugin.portName), getFieldCreate()->createFieldBuilder()
+                    ->add("portName", pvString)
+                    ->add("pvPrefix", pvString)
+                    ->add("children", treeType(byType(node.children)))
+                    ->createStructure());
             }
-            array->replace(freeze(vec));
+            types->add(toFieldName(it->first), ports->createStructure());
         }
+        return types->createStructure();
+    }
+
+    static void fillTree(epics::pvData::PVStructurePtr const & parent, const PluginTree& tree)
+    {
+        using namespace epics::pvData;
+        for (PluginTree::const_iterator it = tree.begin(); it != tree.end(); ++it) {
+            PVStructurePtr ports = parent->getSubField<PVStructure>(toFieldName(it->first));
+            for (size_t i = 0; i < it->second.size(); ++i) {
+                const InventoryNode& node = it->second[i];
+                PVStructurePtr elem = ports->getSubField<PVStructure>(toFieldName(node.plugin.portName));
+                elem->getSubField<PVString>("portName")->put(node.plugin.portName);
+                elem->getSubField<PVString>("pvPrefix")->put(node.plugin.pvPrefix);
+                fillTree(elem->getSubField<PVStructure>("children"), byType(node.children));
+            }
+        }
+    }
+
+    void serve(const std::string& channel, const PluginTree& tree)
+    {
+        using namespace epics::pvData;
+
+        PVStructurePtr pvStructure = getPVDataCreate()->createPVStructure(treeType(tree));
+        fillTree(pvStructure, tree);
 
         epics::pvDatabase::PVDatabasePtr master = epics::pvDatabase::PVDatabase::getMaster();
-        epics::pvDatabase::getChannelProviderLocal();
-        if (master->findRecord(channelName_)) {
-            master->removeRecord(master->findRecord(channelName_));
+        if (master->findRecord(channel)) {
+            master->removeRecord(master->findRecord(channel));
         }
-        InventoryRecordPtr record = InventoryRecord::create(channelName_, pvStructure);
+        InventoryRecordPtr record = InventoryRecord::create(channel, pvStructure);
         if (record) {
             master->addRecord(record);
         }
     }
 #endif
 
-    int pvName_;
-    std::string channelName_;
+    std::string suffix_;
 #if defined(WITH_PVXS)
-    pvxs::server::SharedPV pv_;
-    bool added_;
+    std::map<std::string, pvxs::server::SharedPV> pvs_;
 #endif
-    static PluginInventory* theInstance_;
 };
 
-PluginInventory* PluginInventory::theInstance_ = NULL;
+InventoryPublisher* thePublisher = NULL;
+bool iocInitStarted = false;
+
+InventoryPublisher* publisher()
+{
+    if (!thePublisher) thePublisher = new InventoryPublisher();
+    return thePublisher;
+}
+
+void inventoryInitHook(initHookState state)
+{
+    if (state == initHookAtIocBuild) {
+        iocInitStarted = true;
+    } else if (state == initHookAfterIocRunning) {
+        publisher()->publish();
+    }
+}
 
 } // anonymous namespace
 
 
-// IOC shell registration for the plugin inventory.
-extern "C" int NDPluginInventoryConfigure(const char *portName, const char *pvName)
+/** Set the suffix appended to each device prefix $(P) to form the inventory
+  * channel name (default "Plugins_RBV").  Optional; must be called before iocInit.
+  */
+extern "C" int NDPluginInventorySetPvSuffix(const char *pvSuffix)
 {
-    new PluginInventory(portName, pvName);
-    return asynSuccess;
+    if (!pvSuffix || !*pvSuffix) {
+        errlogPrintf("NDPluginInventorySetPvSuffix: a PV suffix is required\n");
+        return -1;
+    }
+    if (iocInitStarted) {
+        errlogPrintf("NDPluginInventorySetPvSuffix: must be called before iocInit\n");
+        return -1;
+    }
+    publisher()->setSuffix(pvSuffix);
+    return 0;
 }
 
-static const iocshArg initArg0 = { "portName", iocshArgString };
-static const iocshArg initArg1 = { "pvName", iocshArgString };
-static const iocshArg * const initArgs[] = { &initArg0, &initArg1 };
-static const iocshFuncDef initFuncDef = { "NDPluginInventoryConfigure", 2, initArgs };
-static void initCallFunc(const iocshArgBuf *args)
+static const iocshArg setPvSuffixArg0 = { "pvSuffix", iocshArgString };
+static const iocshArg * const setPvSuffixArgs[] = { &setPvSuffixArg0 };
+static const iocshFuncDef setPvSuffixFuncDef = { "NDPluginInventorySetPvSuffix", 1, setPvSuffixArgs };
+static void setPvSuffixCallFunc(const iocshArgBuf *args)
 {
-    NDPluginInventoryConfigure(args[0].sval, args[1].sval);
+    NDPluginInventorySetPvSuffix(args[0].sval);
 }
 
 extern "C" void NDPluginInventoryRegister(void)
 {
-    iocshRegister(&initFuncDef, initCallFunc);
+    // Create the publisher now so its PVA provider exists before startPVAServer/iocInit.
+    publisher();
+    initHookRegister(inventoryInitHook);
+    iocshRegister(&setPvSuffixFuncDef, setPvSuffixCallFunc);
 }
 
 extern "C" {
