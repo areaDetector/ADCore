@@ -39,6 +39,14 @@ files respectively, in the configure/ directory of the appropriate release of th
   * New ClearQueueOnDisable and ClearQueueOnDisable_RBV records. When set to Enable,
     disabling callbacks (EnableCallbacks=0) also clears the input queue. The default is
     Disable, which keeps the previous behavior of processing any NDArrays already in the queue.
+  * New plugin inventory, built when WITH_PVA=YES or WITH_PVXS=YES. All plugins are published
+    over PVAccess on one channel per device prefix, $(P)Plugins_RBV, keyed by plugin type and
+    port name, with the PV prefix of each plugin. Plugins whose PV prefix extends another
+    plugin's (e.g. Proc1:TIFF: under Proc1:) are nested as its children. The channel suffix
+    can be changed with the new iocsh command NDPluginInventorySetPvSuffix.
+    See the NDPluginDriver documentation for details.
+  * New DevicePrefix, DevicePrefix_RBV, PvPrefix and PvPrefix_RBV records in NDPluginBase.template,
+    which pass $(P) and $(P)$(R) to the plugin at iocInit for the plugin inventory.
   
 ### New NDPluginPvxs plugin
   * This is similar NDPluginPva except that it uses the external PVXS library
