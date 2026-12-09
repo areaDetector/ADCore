@@ -2,7 +2,7 @@
  * NDPluginInventory.cpp
  *
  * Process-wide registry of NDPlugin instances, published as one PVAccess
- * structure per PV prefix.  See NDPluginInventory.h for details.
+ * structure per device prefix.  See NDPluginInventory.h for details.
  *
  * The PVA backend is selected at compile time: PVXS is preferred, falling back
  * to pvDatabase/pvData.

@@ -2385,21 +2385,12 @@ NDFileHDF5::NDFileHDF5(const char *portName, int queueSize, int blockingCallback
 
   /* Set the plugin type string */
   setStringParam(NDPluginDriverPluginType, "NDFileHDF5");
-<<<<<<< HEAD
-  /* Report the HDF5 library version through the SDK version parameter */
-  unsigned majnum=0, minnum=0, relnum=0;
-  H5get_libversion( &majnum, &minnum, &relnum );
-  char sdk_version[40] = {0};
-  epicsSnprintf(sdk_version, sizeof(sdk_version), "%d.%d.%d", majnum, minnum, relnum);
-  setStringParam(ADSDKVersion, sdk_version);
-=======
 
   unsigned majnum=0, minnum=0, relnum=0;
   H5get_libversion( &majnum, &minnum, &relnum );
   char sdkVersion[40];
   epicsSnprintf(sdkVersion, sizeof(sdkVersion), "%u.%u.%u", majnum, minnum, relnum);
   setStringParam(ADSDKVersion, sdkVersion);
->>>>>>> 43be7bdf8348261e0db9924c507bc3478e9ced05
   this->supportsMultipleArrays = 1;
   this->pAttributeId = NULL;
   this->pFileAttributes = new NDAttributeList;
