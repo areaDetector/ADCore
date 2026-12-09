@@ -20,8 +20,6 @@
 
 #include "NDPluginInventory.h"
 
-#include <epicsExport.h>
-
 #if defined(WITH_PVXS)
   #include <pvxs/data.h>
   #include <pvxs/sharedpv.h>
@@ -32,6 +30,9 @@
   #include <pv/pvDatabase.h>
   #include <pv/channelProviderLocal.h>
 #endif
+
+// Must come after all external headers, or Windows DLL builds dllexport their symbols.
+#include <epicsExport.h>
 
 namespace {
 
