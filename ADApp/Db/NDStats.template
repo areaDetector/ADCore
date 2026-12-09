@@ -750,6 +750,60 @@ record(waveform, "$(P)$(R)ProfileCursorY_RBV")
    field(SCAN, "I/O Intr")
 }
 
+record(waveform, "$(P)$(R)ProfileAxisX_RBV")
+{
+   field(DTYP, "asynFloat64ArrayIn")
+   field(INP,  "@asyn($(PORT),$(ADDR=0),$(TIMEOUT=1))PROFILE_AXIS_X")
+   field(FTVL, "DOUBLE")
+   field(NELM, "$(XSIZE)")
+   field(SCAN, "I/O Intr")
+}
+
+record(waveform, "$(P)$(R)ProfileAxisY_RBV")
+{
+   field(DTYP, "asynFloat64ArrayIn")
+   field(INP,  "@asyn($(PORT),$(ADDR=0),$(TIMEOUT=1))PROFILE_AXIS_Y")
+   field(FTVL, "DOUBLE")
+   field(NELM, "$(XSIZE)")
+   field(SCAN, "I/O Intr")
+}
+
+record(ao, "$(P)$(R)ProfileScaleX")
+{
+   field(PINI, "YES")
+   field(DTYP, "asynFloat64")
+   field(OUT,  "@asyn($(PORT),$(ADDR=0),$(TIMEOUT=1))PROFILE_SCALE_X")
+   field(VAL,  "1")
+   field(PREC, "3")
+   info(autosaveFields, "VAL")
+}
+
+record(ai, "$(P)$(R)ProfileScaleX_RBV")
+{
+   field(DTYP, "asynFloat64")
+   field(INP,  "@asyn($(PORT),$(ADDR=0),$(TIMEOUT=1))PROFILE_SCALE_X")
+   field(PREC, "3")
+   field(SCAN, "I/O Intr")
+}
+
+record(ao, "$(P)$(R)ProfileScaleY")
+{
+   field(PINI, "YES")
+   field(DTYP, "asynFloat64")
+   field(OUT,  "@asyn($(PORT),$(ADDR=0),$(TIMEOUT=1))PROFILE_SCALE_Y")
+   field(VAL,  "1")
+   field(PREC, "3")
+   info(autosaveFields, "VAL")
+}
+
+record(ai, "$(P)$(R)ProfileScaleY_RBV")
+{
+   field(DTYP, "asynFloat64")
+   field(INP,  "@asyn($(PORT),$(ADDR=0),$(TIMEOUT=1))PROFILE_SCALE_Y")
+   field(PREC, "3")
+   field(SCAN, "I/O Intr")
+}
+
 
 ###################################################################
 #  These are used to define the histogram                         #

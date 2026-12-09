@@ -72,6 +72,8 @@ typedef struct NDStats {
     double  orientation;
     double  *profileX[MAX_PROFILE_TYPES];
     double  *profileY[MAX_PROFILE_TYPES];
+    double  *profileAxisX;
+    double  *profileAxisY;
     size_t profileSizeX;
     size_t profileSizeY;
     size_t cursorX;
@@ -133,6 +135,10 @@ typedef struct NDStats {
 #define NDPluginStatsProfileCentroidYString   "PROFILE_CENTROID_Y"  /* (asynFloat64Array, r/o) Y centroid profile array */
 #define NDPluginStatsProfileCursorXString     "PROFILE_CURSOR_X"    /* (asynFloat64Array, r/o) X cursor profile array */
 #define NDPluginStatsProfileCursorYString     "PROFILE_CURSOR_Y"    /* (asynFloat64Array, r/o) Y cursor profile array */
+#define NDPluginStatsProfileAxisXString       "PROFILE_AXIS_X"      /* (asynFloat64Array, r/o) X axis profile array */
+#define NDPluginStatsProfileAxisYString       "PROFILE_AXIS_Y"      /* (asynFloat64Array, r/o) Y axis profile array */
+#define NDPluginStatsProfileScaleXString      "PROFILE_SCALE_X"     /* (asynFloat64,      r/o) X axis scale factor */
+#define NDPluginStatsProfileScaleYString      "PROFILE_SCALE_Y"     /* (asynFloat64,      r/o) Y axis scale factor */
 
 /* Histogram */
 #define NDPluginStatsComputeHistogramString   "COMPUTE_HISTOGRAM"   /* (asynInt32,        r/w) Compute histogram? */
@@ -221,6 +227,10 @@ protected:
     int NDPluginStatsProfileCentroidY;
     int NDPluginStatsProfileCursorX;
     int NDPluginStatsProfileCursorY;
+    int NDPluginStatsProfileAxisX;
+    int NDPluginStatsProfileAxisY;
+    int NDPluginStatsProfileScaleX;
+    int NDPluginStatsProfileScaleY;
 
     /* Histogram */
     int NDPluginStatsComputeHistogram;
