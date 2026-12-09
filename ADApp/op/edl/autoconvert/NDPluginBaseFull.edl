@@ -6,7 +6,7 @@ release 1
 x 399
 y 92
 w 775
-h 565
+h 590
 font "helvetica-medium-r-18.0"
 ctlFont "helvetica-bold-r-10.0"
 btnFont "helvetica-medium-r-18.0"
@@ -236,6 +236,50 @@ newPos
 objType "controls"
 endObjectProperties
 
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 20
+y 134
+w 140
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "SDK version"
+}
+endObjectProperties
+
+# (Text Monitor)
+object activeXTextDspClass:noedit
+beginObjectProperties
+major 4
+minor 7
+release 0
+x 170
+y 135
+w 160
+h 18
+controlPv "$(P)$(R)SDKVersion_RBV"
+format "string"
+font "helvetica-medium-r-14.0"
+fontAlign "left"
+fgColor rgb 2560 0 47104
+bgColor rgb 47872 47872 47872
+limitsFromDb
+nullColor rgb 60928 46592 11008
+smartRefresh
+fastUpdate
+newPos
+objType "controls"
+endObjectProperties
+
 # (Text Control)
 object activeXTextDspClass
 beginObjectProperties
@@ -243,7 +287,7 @@ major 4
 minor 7
 release 0
 x 170
-y 160
+y 185
 w 100
 h 20
 controlPv "$(P)$(R)NDArrayAddress"
@@ -269,7 +313,7 @@ major 4
 minor 7
 release 0
 x 276
-y 161
+y 186
 w 100
 h 18
 controlPv "$(P)$(R)NDArrayAddress_RBV"
@@ -293,7 +337,7 @@ major 4
 minor 1
 release 1
 x 30
-y 160
+y 185
 w 130
 h 20
 font "helvetica-medium-r-14.0"
@@ -313,7 +357,7 @@ major 4
 minor 1
 release 1
 x 60
-y 135
+y 160
 w 100
 h 20
 font "helvetica-medium-r-14.0"
@@ -333,7 +377,7 @@ major 4
 minor 7
 release 0
 x 170
-y 135
+y 160
 w 100
 h 20
 controlPv "$(P)$(R)NDArrayPort"
@@ -359,7 +403,7 @@ major 4
 minor 7
 release 0
 x 276
-y 136
+y 161
 w 100
 h 18
 controlPv "$(P)$(R)NDArrayPort_RBV"
@@ -383,7 +427,7 @@ major 4
 minor 1
 release 1
 x 100
-y 185
+y 210
 w 60
 h 20
 font "helvetica-medium-r-14.0"
@@ -403,7 +447,7 @@ major 4
 minor 7
 release 0
 x 276
-y 186
+y 211
 w 100
 h 18
 controlPv "$(P)$(R)EnableCallbacks_RBV"
@@ -430,7 +474,7 @@ release 0
 x 5
 y 30
 w 380
-h 530
+h 555
 lineColor rgb 0 0 0
 fillColor rgb 0 0 0
 lineWidth 0
@@ -443,7 +487,7 @@ major 4
 minor 1
 release 1
 x 30
-y 335
+y 360
 w 130
 h 20
 font "helvetica-medium-r-14.0"
@@ -463,7 +507,7 @@ major 4
 minor 7
 release 0
 x 170
-y 336
+y 360
 w 100
 h 18
 controlPv "$(P)$(R)MaxThreads_RBV"
@@ -487,7 +531,7 @@ major 4
 minor 1
 release 1
 x 10
-y 285
+y 310
 w 150
 h 20
 font "helvetica-medium-r-14.0"
@@ -507,7 +551,7 @@ major 4
 minor 7
 release 0
 x 276
-y 286
+y 311
 w 100
 h 18
 controlPv "$(P)$(R)BlockingCallbacks_RBV"
@@ -531,7 +575,7 @@ major 4
 minor 1
 release 1
 x 70
-y 385
+y 410
 w 90
 h 20
 font "helvetica-medium-r-14.0"
@@ -551,7 +595,7 @@ major 4
 minor 7
 release 0
 x 276
-y 386
+y 411
 w 100
 h 18
 controlPv "$(P)$(R)SortMode_RBV"
@@ -575,7 +619,7 @@ major 4
 minor 7
 release 0
 x 170
-y 310
+y 335
 w 100
 h 20
 controlPv "$(P)$(R)NumThreads"
@@ -601,7 +645,7 @@ major 4
 minor 7
 release 0
 x 276
-y 311
+y 336
 w 100
 h 18
 controlPv "$(P)$(R)NumThreads_RBV"
@@ -625,7 +669,7 @@ major 4
 minor 1
 release 1
 x 70
-y 310
+y 335
 w 90
 h 20
 font "helvetica-medium-r-14.0"
@@ -638,76 +682,6 @@ value {
 }
 endObjectProperties
 
-# (Text Control)
-object activeXTextDspClass
-beginObjectProperties
-major 4
-minor 7
-release 0
-x 170
-y 410
-w 100
-h 20
-controlPv "$(P)$(R)SortTime"
-format "decimal"
-font "helvetica-medium-r-12.0"
-fontAlign "left"
-fgColor rgb 0 0 0
-bgColor rgb 29440 57088 65280
-editable
-motifWidget
-limitsFromDb
-nullColor rgb 60928 46592 11008
-smartRefresh
-fastUpdate
-newPos
-objType "controls"
-endObjectProperties
-
-# (Text Monitor)
-object activeXTextDspClass:noedit
-beginObjectProperties
-major 4
-minor 7
-release 0
-x 276
-y 411
-w 100
-h 18
-controlPv "$(P)$(R)SortTime_RBV"
-format "decimal"
-font "helvetica-medium-r-14.0"
-fontAlign "left"
-fgColor rgb 2560 0 47104
-bgColor rgb 47872 47872 47872
-limitsFromDb
-nullColor rgb 60928 46592 11008
-smartRefresh
-fastUpdate
-newPos
-objType "controls"
-endObjectProperties
-
-# (Static Text)
-object activeXTextClass
-beginObjectProperties
-major 4
-minor 1
-release 1
-x 70
-y 410
-w 90
-h 20
-font "helvetica-medium-r-14.0"
-fontAlign "right"
-fgColor rgb 0 0 0
-bgColor index 3
-useDisplayBg
-value {
-  "Sort time"
-}
-endObjectProperties
-
 # (Static Text)
 object activeXTextClass
 beginObjectProperties
@@ -715,7 +689,7 @@ major 4
 minor 1
 release 1
 x 10
-y 360
+y 385
 w 150
 h 20
 font "helvetica-medium-r-14.0"
@@ -735,7 +709,7 @@ major 4
 minor 7
 release 0
 x 276
-y 360
+y 385
 w 100
 h 18
 controlPv "$(P)$(R)QueueFree"
@@ -760,7 +734,7 @@ major 4
 minor 7
 release 0
 x 170
-y 360
+y 385
 w 100
 h 20
 controlPv "$(P)$(R)QueueSize"
@@ -786,122 +760,7 @@ major 4
 minor 1
 release 1
 x 20
-y 435
-w 140
-h 20
-font "helvetica-medium-r-14.0"
-fontAlign "right"
-fgColor rgb 0 0 0
-bgColor index 3
-useDisplayBg
-value {
-  "Sort size/free"
-}
-endObjectProperties
-
-# (Text Monitor)
-object activeXTextDspClass:noedit
-beginObjectProperties
-major 4
-minor 7
-release 0
-x 276
-y 435
-w 100
-h 18
-controlPv "$(P)$(R)SortFree"
-format "decimal"
-font "helvetica-medium-r-14.0"
-fontAlign "left"
-fgColor rgb 0 65535 0
-fgAlarm
-bgColor rgb 17920 17920 17920
-limitsFromDb
-nullColor rgb 60928 46592 11008
-smartRefresh
-fastUpdate
-newPos
-objType "controls"
-endObjectProperties
-
-# (Text Control)
-object activeXTextDspClass
-beginObjectProperties
-major 4
-minor 7
-release 0
-x 170
-y 435
-w 100
-h 20
-controlPv "$(P)$(R)SortSize"
-format "decimal"
-font "helvetica-medium-r-12.0"
-fontAlign "left"
-fgColor rgb 0 0 0
-bgColor rgb 29440 57088 65280
-editable
-motifWidget
-limitsFromDb
-nullColor rgb 60928 46592 11008
-smartRefresh
-fastUpdate
-newPos
-objType "controls"
-endObjectProperties
-
-# (Text Monitor)
-object activeXTextDspClass:noedit
-beginObjectProperties
-major 4
-minor 7
-release 0
-x 276
-y 461
-w 100
-h 18
-controlPv "$(P)$(R)DisorderedArrays_RBV"
-format "decimal"
-font "helvetica-medium-r-14.0"
-fontAlign "left"
-fgColor rgb 2560 0 47104
-bgColor rgb 47872 47872 47872
-limitsFromDb
-nullColor rgb 60928 46592 11008
-smartRefresh
-fastUpdate
-newPos
-objType "controls"
-endObjectProperties
-
-# (Static Text)
-object activeXTextClass
-beginObjectProperties
-major 4
-minor 1
-release 1
-x 40
-y 460
-w 120
-h 20
-font "helvetica-medium-r-14.0"
-fontAlign "right"
-fgColor rgb 0 0 0
-bgColor index 3
-useDisplayBg
-value {
-  "# disordered"
-}
-endObjectProperties
-
-# (Static Text)
-object activeXTextClass
-beginObjectProperties
-major 4
-minor 1
-release 1
-x 20
-y 260
+y 285
 w 140
 h 20
 font "helvetica-medium-r-14.0"
@@ -921,7 +780,7 @@ major 4
 minor 7
 release 0
 x 170
-y 260
+y 285
 w 100
 h 20
 controlPv "$(P)$(R)MaxByteRate"
@@ -947,7 +806,7 @@ major 4
 minor 7
 release 0
 x 276
-y 261
+y 286
 w 100
 h 18
 controlPv "$(P)$(R)MaxByteRate_RBV"
@@ -971,7 +830,7 @@ major 4
 minor 1
 release 1
 x 70
-y 210
+y 235
 w 90
 h 20
 font "helvetica-medium-r-14.0"
@@ -991,7 +850,7 @@ major 4
 minor 7
 release 0
 x 170
-y 210
+y 235
 w 100
 h 20
 controlPv "$(P)$(R)MinCallbackTime"
@@ -1017,7 +876,7 @@ major 4
 minor 7
 release 0
 x 276
-y 211
+y 236
 w 100
 h 18
 controlPv "$(P)$(R)MinCallbackTime_RBV"
@@ -1041,7 +900,7 @@ major 4
 minor 1
 release 1
 x 10
-y 235
+y 260
 w 150
 h 20
 font "helvetica-medium-r-14.0"
@@ -1061,7 +920,7 @@ major 4
 minor 7
 release 0
 x 170
-y 235
+y 260
 w 100
 h 20
 controlPv "$(P)$(R)MaxArrayRate"
@@ -1087,7 +946,7 @@ major 4
 minor 7
 release 0
 x 276
-y 236
+y 261
 w 100
 h 18
 controlPv "$(P)$(R)MaxArrayRate_RBV"
@@ -1113,7 +972,7 @@ release 0
 x 390
 y 30
 w 380
-h 530
+h 555
 lineColor rgb 0 0 0
 fillColor rgb 0 0 0
 lineWidth 0
@@ -1125,51 +984,7 @@ beginObjectProperties
 major 4
 minor 1
 release 1
-x 406
-y 85
-w 140
-h 20
-font "helvetica-medium-r-14.0"
-fontAlign "right"
-fgColor rgb 0 0 0
-bgColor index 3
-useDisplayBg
-value {
-  "Execution time"
-}
-endObjectProperties
-
-# (Text Monitor)
-object activeXTextDspClass:noedit
-beginObjectProperties
-major 4
-minor 7
-release 0
-x 556
-y 86
-w 100
-h 18
-controlPv "$(P)$(R)ExecutionTime_RBV"
-format "decimal"
-font "helvetica-medium-r-14.0"
-fontAlign "left"
-fgColor rgb 2560 0 47104
-bgColor rgb 47872 47872 47872
-limitsFromDb
-nullColor rgb 60928 46592 11008
-smartRefresh
-fastUpdate
-newPos
-objType "controls"
-endObjectProperties
-
-# (Static Text)
-object activeXTextClass
-beginObjectProperties
-major 4
-minor 1
-release 1
-x 653
+x 654
 y 85
 w 49
 h 20
@@ -1183,24 +998,28 @@ value {
 }
 endObjectProperties
 
-# (Static Text)
-object activeXTextClass
+# (Text Monitor)
+object activeXTextDspClass:noedit
 beginObjectProperties
 major 4
-minor 1
-release 1
-x 446
-y 60
+minor 7
+release 0
+x 663
+y 36
 w 100
-h 20
+h 18
+controlPv "$(P)$(R)ArrayCounter_RBV"
+format "decimal"
 font "helvetica-medium-r-14.0"
-fontAlign "right"
-fgColor rgb 0 0 0
-bgColor index 3
-useDisplayBg
-value {
-  "Array rate"
-}
+fontAlign "left"
+fgColor rgb 2560 0 47104
+bgColor rgb 47872 47872 47872
+limitsFromDb
+nullColor rgb 60928 46592 11008
+smartRefresh
+fastUpdate
+newPos
+objType "controls"
 endObjectProperties
 
 # (Text Monitor)
@@ -1209,11 +1028,11 @@ beginObjectProperties
 major 4
 minor 7
 release 0
-x 556
-y 61
+x 663
+y 111
 w 100
 h 18
-controlPv "$(P)$(R)ArrayRate_RBV"
+controlPv "$(P)$(R)DroppedArrays_RBV"
 format "decimal"
 font "helvetica-medium-r-14.0"
 fontAlign "left"
@@ -1234,10 +1053,73 @@ major 4
 minor 7
 release 0
 x 662
-y 36
+y 136
 w 100
 h 18
-controlPv "$(P)$(R)ArrayCounter_RBV"
+controlPv "$(P)$(R)DroppedOutputArrays_RBV"
+format "decimal"
+font "helvetica-medium-r-14.0"
+fontAlign "left"
+fgColor rgb 2560 0 47104
+bgColor rgb 47872 47872 47872
+limitsFromDb
+nullColor rgb 60928 46592 11008
+smartRefresh
+fastUpdate
+newPos
+objType "controls"
+endObjectProperties
+
+# (Group)
+object activeGroupClass
+beginObjectProperties
+major 4
+minor 0
+release 0
+x 10
+y 435
+w 366
+h 145
+
+beginGroup
+
+# (Text Control)
+object activeXTextDspClass
+beginObjectProperties
+major 4
+minor 7
+release 0
+x 170
+y 435
+w 100
+h 20
+controlPv "$(P)$(R)SortTime"
+format "decimal"
+font "helvetica-medium-r-12.0"
+fontAlign "left"
+fgColor rgb 0 0 0
+bgColor rgb 29440 57088 65280
+editable
+motifWidget
+limitsFromDb
+nullColor rgb 60928 46592 11008
+smartRefresh
+fastUpdate
+newPos
+objType "controls"
+endObjectProperties
+
+# (Text Monitor)
+object activeXTextDspClass:noedit
+beginObjectProperties
+major 4
+minor 7
+release 0
+x 276
+y 436
+w 100
+h 18
+controlPv "$(P)$(R)SortTime_RBV"
 format "decimal"
 font "helvetica-medium-r-14.0"
 fontAlign "left"
@@ -1257,9 +1139,9 @@ beginObjectProperties
 major 4
 minor 1
 release 1
-x 416
-y 35
-w 130
+x 70
+y 435
+w 90
 h 20
 font "helvetica-medium-r-14.0"
 fontAlign "right"
@@ -1267,7 +1149,7 @@ fgColor rgb 0 0 0
 bgColor index 3
 useDisplayBg
 value {
-  "Array counter"
+  "Sort time"
 }
 endObjectProperties
 
@@ -1277,9 +1159,9 @@ beginObjectProperties
 major 4
 minor 1
 release 1
-x 446
-y 185
-w 100
+x 20
+y 460
+w 140
 h 20
 font "helvetica-medium-r-14.0"
 fontAlign "right"
@@ -1287,7 +1169,7 @@ fgColor rgb 0 0 0
 bgColor index 3
 useDisplayBg
 value {
-  "Array size"
+  "Sort size/free"
 }
 endObjectProperties
 
@@ -1297,16 +1179,43 @@ beginObjectProperties
 major 4
 minor 7
 release 0
-x 556
-y 186
-w 65
+x 276
+y 460
+w 100
 h 18
-controlPv "$(P)$(R)ArraySize0_RBV"
+controlPv "$(P)$(R)SortFree"
 format "decimal"
 font "helvetica-medium-r-14.0"
-fontAlign "center"
-fgColor rgb 2560 0 47104
-bgColor rgb 47872 47872 47872
+fontAlign "left"
+fgColor rgb 0 65535 0
+fgAlarm
+bgColor rgb 17920 17920 17920
+limitsFromDb
+nullColor rgb 60928 46592 11008
+smartRefresh
+fastUpdate
+newPos
+objType "controls"
+endObjectProperties
+
+# (Text Control)
+object activeXTextDspClass
+beginObjectProperties
+major 4
+minor 7
+release 0
+x 170
+y 460
+w 100
+h 20
+controlPv "$(P)$(R)SortSize"
+format "decimal"
+font "helvetica-medium-r-12.0"
+fontAlign "left"
+fgColor rgb 0 0 0
+bgColor rgb 29440 57088 65280
+editable
+motifWidget
 limitsFromDb
 nullColor rgb 60928 46592 11008
 smartRefresh
@@ -1321,8 +1230,160 @@ beginObjectProperties
 major 4
 minor 7
 release 0
-x 626
-y 186
+x 276
+y 486
+w 100
+h 18
+controlPv "$(P)$(R)DisorderedArrays_RBV"
+format "decimal"
+font "helvetica-medium-r-14.0"
+fontAlign "left"
+fgColor rgb 2560 0 47104
+bgColor rgb 47872 47872 47872
+limitsFromDb
+nullColor rgb 60928 46592 11008
+smartRefresh
+fastUpdate
+newPos
+objType "controls"
+endObjectProperties
+
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 40
+y 485
+w 120
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "# disordered"
+}
+endObjectProperties
+
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 10
+y 510
+w 150
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "Array callbacks"
+}
+endObjectProperties
+
+# (Group)
+object activeGroupClass
+beginObjectProperties
+major 4
+minor 0
+release 0
+x 50
+y 560
+w 220
+h 20
+
+beginGroup
+
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 50
+y 560
+w 110
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "asyn record"
+}
+endObjectProperties
+
+endGroup
+
+endObjectProperties
+
+
+# (Text Monitor)
+object activeXTextDspClass:noedit
+beginObjectProperties
+major 4
+minor 7
+release 0
+x 276
+y 511
+w 100
+h 18
+controlPv "$(P)$(R)ArrayCallbacks_RBV"
+format "string"
+font "helvetica-medium-r-14.0"
+fontAlign "left"
+fgColor rgb 0 65535 0
+fgAlarm
+bgColor rgb 17920 17920 17920
+limitsFromDb
+nullColor rgb 60928 46592 11008
+smartRefresh
+fastUpdate
+newPos
+objType "controls"
+endObjectProperties
+
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 23
+y 535
+w 140
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "Process plugin"
+}
+endObjectProperties
+
+endGroup
+
+endObjectProperties
+
+
+# (Text Monitor)
+object activeXTextDspClass:noedit
+beginObjectProperties
+major 4
+minor 7
+release 0
+x 627
+y 236
 w 65
 h 18
 controlPv "$(P)$(R)ArraySize1_RBV"
@@ -1345,8 +1406,8 @@ beginObjectProperties
 major 4
 minor 7
 release 0
-x 696
-y 186
+x 697
+y 236
 w 65
 h 18
 controlPv "$(P)$(R)ArraySize2_RBV"
@@ -1363,18 +1424,61 @@ newPos
 objType "controls"
 endObjectProperties
 
+# (Group)
+object activeGroupClass
+beginObjectProperties
+major 4
+minor 0
+release 0
+x 406
+y 435
+w 350
+h 110
+
+beginGroup
+
+# (Embedded Window)
+object activePipClass
+beginObjectProperties
+major 4
+minor 1
+release 0
+x 406
+y 435
+w 350
+h 110
+fgColor rgb 0 0 0
+bgColor rgb 65280 65280 65280
+topShadowColor rgb 65280 65280 65280
+botShadowColor rgb 0 0 0
+displaySource "file"
+file "ADAttrFile.edl"
+sizeOfs 5
+numDsps 1
+displayFileName {
+  0 "ADAttrFile.edl"
+}
+noScroll
+endObjectProperties
+
+endGroup
+
+visMin "A"
+visMax "1"
+endObjectProperties
+
 # (Text Monitor)
 object activeXTextDspClass:noedit
 beginObjectProperties
 major 4
 minor 7
 release 0
-x 662
-y 111
+x 661
+y 159
 w 100
 h 18
-controlPv "$(P)$(R)DroppedArrays_RBV"
-format "decimal"
+controlPv "$(P)$(R)ClearQueueOnDisable_RBV"
+format "string"
 font "helvetica-medium-r-14.0"
 fontAlign "left"
 fgColor rgb 2560 0 47104
@@ -1387,13 +1491,86 @@ newPos
 objType "controls"
 endObjectProperties
 
+# (Group)
+object activeGroupClass
+beginObjectProperties
+major 4
+minor 0
+release 0
+x 395
+y 35
+w 150
+h 395
+
+beginGroup
+
 # (Static Text)
 object activeXTextClass
 beginObjectProperties
 major 4
 minor 1
 release 1
-x 406
+x 405
+y 85
+w 140
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "Execution time"
+}
+endObjectProperties
+
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 445
+y 60
+w 100
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "Array rate"
+}
+endObjectProperties
+
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 415
+y 35
+w 130
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "Array counter"
+}
+endObjectProperties
+
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 405
 y 110
 w 140
 h 20
@@ -1405,30 +1582,6 @@ useDisplayBg
 value {
   "Dropped arrays"
 }
-endObjectProperties
-
-# (Text Monitor)
-object activeXTextDspClass:noedit
-beginObjectProperties
-major 4
-minor 7
-release 0
-x 661
-y 136
-w 100
-h 18
-controlPv "$(P)$(R)DroppedOutputArrays_RBV"
-format "decimal"
-font "helvetica-medium-r-14.0"
-fontAlign "left"
-fgColor rgb 2560 0 47104
-bgColor rgb 47872 47872 47872
-limitsFromDb
-nullColor rgb 60928 46592 11008
-smartRefresh
-fastUpdate
-newPos
-objType "controls"
 endObjectProperties
 
 # (Static Text)
@@ -1457,92 +1610,9 @@ beginObjectProperties
 major 4
 minor 1
 release 1
-x 10
-y 485
-w 150
-h 20
-font "helvetica-medium-r-14.0"
-fontAlign "right"
-fgColor rgb 0 0 0
-bgColor index 3
-useDisplayBg
-value {
-  "Array callbacks"
-}
-endObjectProperties
-
-# (Group)
-object activeGroupClass
-beginObjectProperties
-major 4
-minor 0
-release 0
-x 50
-y 535
-w 220
-h 20
-
-beginGroup
-
-# (Static Text)
-object activeXTextClass
-beginObjectProperties
-major 4
-minor 1
-release 1
-x 50
-y 535
-w 110
-h 20
-font "helvetica-medium-r-14.0"
-fontAlign "right"
-fgColor rgb 0 0 0
-bgColor index 3
-useDisplayBg
-value {
-  "asyn record"
-}
-endObjectProperties
-
-endGroup
-
-endObjectProperties
-
-
-# (Text Monitor)
-object activeXTextDspClass:noedit
-beginObjectProperties
-major 4
-minor 7
-release 0
-x 276
-y 486
+x 445
+y 235
 w 100
-h 18
-controlPv "$(P)$(R)ArrayCallbacks_RBV"
-format "string"
-font "helvetica-medium-r-14.0"
-fontAlign "left"
-fgColor rgb 0 65535 0
-fgAlarm
-bgColor rgb 17920 17920 17920
-limitsFromDb
-nullColor rgb 60928 46592 11008
-smartRefresh
-fastUpdate
-newPos
-objType "controls"
-endObjectProperties
-
-# (Static Text)
-object activeXTextClass
-beginObjectProperties
-major 4
-minor 1
-release 1
-x 23
-y 510
-w 140
 h 20
 font "helvetica-medium-r-14.0"
 fontAlign "right"
@@ -1550,7 +1620,7 @@ fgColor rgb 0 0 0
 bgColor index 3
 useDisplayBg
 value {
-  "Process plugin"
+  "Array size"
 }
 endObjectProperties
 
@@ -1560,8 +1630,8 @@ beginObjectProperties
 major 4
 minor 1
 release 1
-x 456
-y 260
+x 455
+y 310
 w 90
 h 20
 font "helvetica-medium-r-14.0"
@@ -1574,14 +1644,284 @@ value {
 }
 endObjectProperties
 
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 455
+y 385
+w 90
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "Unique ID"
+}
+endObjectProperties
+
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 445
+y 335
+w 100
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "Color mode"
+}
+endObjectProperties
+
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 415
+y 360
+w 130
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "Bayer pattern"
+}
+endObjectProperties
+
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 445
+y 410
+w 100
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "Time stamp"
+}
+endObjectProperties
+
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 425
+y 210
+w 120
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "# dimensions"
+}
+endObjectProperties
+
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 489
+y 260
+w 56
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "Codec"
+}
+endObjectProperties
+
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 395
+y 285
+w 150
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "Compressed size"
+}
+endObjectProperties
+
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 395
+y 160
+w 150
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "Clr. on disable"
+}
+endObjectProperties
+
+# (Static Text)
+object activeXTextClass
+beginObjectProperties
+major 4
+minor 1
+release 1
+x 435
+y 185
+w 110
+h 20
+font "helvetica-medium-r-14.0"
+fontAlign "right"
+fgColor rgb 0 0 0
+bgColor index 3
+useDisplayBg
+value {
+  "Clear queue"
+}
+endObjectProperties
+
+endGroup
+
+endObjectProperties
+
+
+# (Group)
+object activeGroupClass
+beginObjectProperties
+major 4
+minor 0
+release 0
+x 555
+y 35
+w 150
+h 394
+
+beginGroup
+
 # (Text Monitor)
 object activeXTextDspClass:noedit
 beginObjectProperties
 major 4
 minor 7
 release 0
-x 556
-y 261
+x 555
+y 86
+w 100
+h 18
+controlPv "$(P)$(R)ExecutionTime_RBV"
+format "decimal"
+font "helvetica-medium-r-14.0"
+fontAlign "left"
+fgColor rgb 2560 0 47104
+bgColor rgb 47872 47872 47872
+limitsFromDb
+nullColor rgb 60928 46592 11008
+smartRefresh
+fastUpdate
+newPos
+objType "controls"
+endObjectProperties
+
+# (Text Monitor)
+object activeXTextDspClass:noedit
+beginObjectProperties
+major 4
+minor 7
+release 0
+x 555
+y 61
+w 100
+h 18
+controlPv "$(P)$(R)ArrayRate_RBV"
+format "decimal"
+font "helvetica-medium-r-14.0"
+fontAlign "left"
+fgColor rgb 2560 0 47104
+bgColor rgb 47872 47872 47872
+limitsFromDb
+nullColor rgb 60928 46592 11008
+smartRefresh
+fastUpdate
+newPos
+objType "controls"
+endObjectProperties
+
+# (Text Monitor)
+object activeXTextDspClass:noedit
+beginObjectProperties
+major 4
+minor 7
+release 0
+x 555
+y 236
+w 65
+h 18
+controlPv "$(P)$(R)ArraySize0_RBV"
+format "decimal"
+font "helvetica-medium-r-14.0"
+fontAlign "center"
+fgColor rgb 2560 0 47104
+bgColor rgb 47872 47872 47872
+limitsFromDb
+nullColor rgb 60928 46592 11008
+smartRefresh
+fastUpdate
+newPos
+objType "controls"
+endObjectProperties
+
+# (Text Monitor)
+object activeXTextDspClass:noedit
+beginObjectProperties
+major 4
+minor 7
+release 0
+x 555
+y 311
 w 79
 h 18
 controlPv "$(P)$(R)DataType_RBV"
@@ -1598,34 +1938,14 @@ newPos
 objType "controls"
 endObjectProperties
 
-# (Static Text)
-object activeXTextClass
-beginObjectProperties
-major 4
-minor 1
-release 1
-x 456
-y 335
-w 90
-h 20
-font "helvetica-medium-r-14.0"
-fontAlign "right"
-fgColor rgb 0 0 0
-bgColor index 3
-useDisplayBg
-value {
-  "Unique ID"
-}
-endObjectProperties
-
 # (Text Monitor)
 object activeXTextDspClass:noedit
 beginObjectProperties
 major 4
 minor 7
 release 0
-x 556
-y 336
+x 555
+y 386
 w 79
 h 18
 controlPv "$(P)$(R)UniqueId_RBV"
@@ -1642,34 +1962,14 @@ newPos
 objType "controls"
 endObjectProperties
 
-# (Static Text)
-object activeXTextClass
-beginObjectProperties
-major 4
-minor 1
-release 1
-x 446
-y 285
-w 100
-h 20
-font "helvetica-medium-r-14.0"
-fontAlign "right"
-fgColor rgb 0 0 0
-bgColor index 3
-useDisplayBg
-value {
-  "Color mode"
-}
-endObjectProperties
-
 # (Text Monitor)
 object activeXTextDspClass:noedit
 beginObjectProperties
 major 4
 minor 7
 release 0
-x 556
-y 286
+x 555
+y 336
 w 79
 h 18
 controlPv "$(P)$(R)ColorMode_RBV"
@@ -1686,34 +1986,14 @@ newPos
 objType "controls"
 endObjectProperties
 
-# (Static Text)
-object activeXTextClass
-beginObjectProperties
-major 4
-minor 1
-release 1
-x 416
-y 310
-w 130
-h 20
-font "helvetica-medium-r-14.0"
-fontAlign "right"
-fgColor rgb 0 0 0
-bgColor index 3
-useDisplayBg
-value {
-  "Bayer pattern"
-}
-endObjectProperties
-
 # (Text Monitor)
 object activeXTextDspClass:noedit
 beginObjectProperties
 major 4
 minor 7
 release 0
-x 556
-y 311
+x 555
+y 361
 w 79
 h 18
 controlPv "$(P)$(R)BayerPattern_RBV"
@@ -1730,101 +2010,14 @@ newPos
 objType "controls"
 endObjectProperties
 
-# (Group)
-object activeGroupClass
-beginObjectProperties
-major 4
-minor 0
-release 0
-x 406
-y 385
-w 350
-h 110
-
-beginGroup
-
-# (Embedded Window)
-object activePipClass
-beginObjectProperties
-major 4
-minor 1
-release 0
-x 406
-y 385
-w 350
-h 110
-fgColor rgb 0 0 0
-bgColor rgb 65280 65280 65280
-topShadowColor rgb 65280 65280 65280
-botShadowColor rgb 0 0 0
-displaySource "file"
-file "ADAttrFile.edl"
-sizeOfs 5
-numDsps 1
-displayFileName {
-  0 "ADAttrFile.edl"
-}
-noScroll
-endObjectProperties
-
-endGroup
-
-visMin "A"
-visMax "1"
-endObjectProperties
-
-# (Static Text)
-object activeXTextClass
-beginObjectProperties
-major 4
-minor 1
-release 1
-x 446
-y 360
-w 100
-h 20
-font "helvetica-medium-r-14.0"
-fontAlign "right"
-fgColor rgb 0 0 0
-bgColor index 3
-useDisplayBg
-value {
-  "Time stamp"
-}
-endObjectProperties
-
 # (Text Monitor)
 object activeXTextDspClass:noedit
 beginObjectProperties
 major 4
 minor 7
 release 0
-x 556
-y 361
-w 150
-h 18
-controlPv "$(P)$(R)TimeStamp_RBV"
-format "decimal"
-font "helvetica-medium-r-14.0"
-fontAlign "left"
-fgColor rgb 2560 0 47104
-bgColor rgb 47872 47872 47872
-limitsFromDb
-nullColor rgb 60928 46592 11008
-smartRefresh
-fastUpdate
-newPos
-objType "controls"
-endObjectProperties
-
-# (Text Monitor)
-object activeXTextDspClass:noedit
-beginObjectProperties
-major 4
-minor 7
-release 0
-x 556
-y 161
+x 555
+y 211
 w 79
 h 18
 controlPv "$(P)$(R)NDimensions_RBV"
@@ -1841,34 +2034,14 @@ newPos
 objType "controls"
 endObjectProperties
 
-# (Static Text)
-object activeXTextClass
-beginObjectProperties
-major 4
-minor 1
-release 1
-x 426
-y 160
-w 120
-h 20
-font "helvetica-medium-r-14.0"
-fontAlign "right"
-fgColor rgb 0 0 0
-bgColor index 3
-useDisplayBg
-value {
-  "# dimensions"
-}
-endObjectProperties
-
 # (Text Monitor)
 object activeXTextDspClass:noedit
 beginObjectProperties
 major 4
 minor 7
 release 0
-x 556
-y 211
+x 555
+y 261
 w 79
 h 18
 controlPv "$(P)$(R)Codec_RBV"
@@ -1885,34 +2058,14 @@ newPos
 objType "controls"
 endObjectProperties
 
-# (Static Text)
-object activeXTextClass
-beginObjectProperties
-major 4
-minor 1
-release 1
-x 426
-y 210
-w 120
-h 20
-font "helvetica-medium-r-14.0"
-fontAlign "right"
-fgColor rgb 0 0 0
-bgColor index 3
-useDisplayBg
-value {
-  "Codec"
-}
-endObjectProperties
-
 # (Text Monitor)
 object activeXTextDspClass:noedit
 beginObjectProperties
 major 4
 minor 7
 release 0
-x 556
-y 236
+x 555
+y 286
 w 79
 h 18
 controlPv "$(P)$(R)CompressedSize_RBV"
@@ -1929,25 +2082,34 @@ newPos
 objType "controls"
 endObjectProperties
 
-# (Static Text)
-object activeXTextClass
+# (Text Monitor)
+object activeXTextDspClass:noedit
 beginObjectProperties
 major 4
-minor 1
-release 1
-x 420
-y 235
-w 126
-h 20
+minor 7
+release 0
+x 555
+y 411
+w 150
+h 18
+controlPv "$(P)$(R)TimeStamp_RBV"
+format "decimal"
 font "helvetica-medium-r-14.0"
-fontAlign "right"
-fgColor rgb 0 0 0
-bgColor index 3
-useDisplayBg
-value {
-  "Compressed size"
-}
+fontAlign "left"
+fgColor rgb 2560 0 47104
+bgColor rgb 47872 47872 47872
+limitsFromDb
+nullColor rgb 60928 46592 11008
+smartRefresh
+fastUpdate
+newPos
+objType "controls"
 endObjectProperties
+
+endGroup
+
+endObjectProperties
+
 
 # (Menu Button)
 object activeMenuButtonClass
@@ -1956,7 +2118,7 @@ major 4
 minor 0
 release 0
 x 170
-y 185
+y 210
 w 100
 h 20
 fgColor rgb 0 0 0
@@ -1976,7 +2138,7 @@ major 4
 minor 0
 release 0
 x 170
-y 285
+y 310
 w 100
 h 20
 fgColor rgb 0 0 0
@@ -1996,7 +2158,7 @@ major 4
 minor 0
 release 0
 x 170
-y 385
+y 410
 w 100
 h 20
 fgColor rgb 0 0 0
@@ -2008,6 +2170,18 @@ controlPv "$(P)$(R)SortMode"
 indicatorPv "$(P)$(R)SortMode"
 font "helvetica-medium-r-12.0"
 endObjectProperties
+# (Group)
+object activeGroupClass
+beginObjectProperties
+major 4
+minor 0
+release 0
+x 10
+y 435
+w 366
+h 145
+
+beginGroup
 
 # (Message Button)
 object activeMessageButtonClass
@@ -2016,7 +2190,7 @@ major 4
 minor 0
 release 0
 x 170
-y 460
+y 485
 w 100
 h 20
 fgColor rgb 0 0 0
@@ -2033,6 +2207,75 @@ offLabel "Reset to 0"
 useEnumNumeric
 font "helvetica-medium-r-12.0"
 endObjectProperties
+# (Group)
+object activeGroupClass
+beginObjectProperties
+major 4
+minor 0
+release 0
+x 50
+y 560
+w 220
+h 20
+
+beginGroup
+
+# (Related Display)
+object relatedDisplayClass
+beginObjectProperties
+major 4
+minor 0
+release 0
+x 170
+y 560
+w 100
+h 20
+fgColor rgb 0 0 0
+bgColor rgb 29440 57088 65280
+topShadowColor rgb 55808 55808 55808
+botShadowColor rgb 17920 17920 17920
+font "helvetica-medium-r-8.0"
+icon
+numPvs 2
+numDsps 1
+displayFileName {
+  0 "asynRecord.edl"
+}
+menuLabel {
+  0 "asynRecord"
+}
+symbols {
+  0 "P=$(P),R=$(R)AsynIO"
+}
+replaceSymbols {
+  0 1
+}
+endObjectProperties
+
+endGroup
+
+endObjectProperties
+
+
+# (Menu Button)
+object activeMenuButtonClass
+beginObjectProperties
+major 4
+minor 0
+release 0
+x 170
+y 510
+w 100
+h 20
+fgColor rgb 0 0 0
+bgColor rgb 29440 57088 65280
+inconsistentColor rgb 17920 17920 17920
+topShadowColor rgb 55808 55808 55808
+botShadowColor rgb 17920 17920 17920
+controlPv "$(P)$(R)ArrayCallbacks"
+indicatorPv "$(P)$(R)ArrayCallbacks"
+font "helvetica-medium-r-12.0"
+endObjectProperties
 
 # (Message Button)
 object activeMessageButtonClass
@@ -2040,7 +2283,66 @@ beginObjectProperties
 major 4
 minor 0
 release 0
-x 556
+x 170
+y 535
+w 100
+h 20
+fgColor rgb 0 0 0
+onColor rgb 29440 57088 65280
+offColor rgb 29440 57088 65280
+topShadowColor rgb 65280 65280 65280
+botShadowColor rgb 0 0 0
+controlPv "$(P)$(R)ProcessPlugin"
+pressValue "1"
+releaseValue 
+onLabel "Process"
+offLabel "Process"
+3d
+useEnumNumeric
+font "helvetica-medium-r-12.0"
+endObjectProperties
+
+endGroup
+
+endObjectProperties
+
+# (Group)
+object activeGroupClass
+beginObjectProperties
+major 4
+minor 0
+release 0
+x 395
+y 35
+w 150
+h 395
+
+beginGroup
+
+endGroup
+
+endObjectProperties
+
+# (Group)
+object activeGroupClass
+beginObjectProperties
+major 4
+minor 0
+release 0
+x 555
+y 35
+w 150
+h 394
+
+beginGroup
+
+# (Message Button)
+object activeMessageButtonClass
+beginObjectProperties
+major 4
+minor 0
+release 0
+x 555
 y 35
 w 100
 h 20
@@ -2065,7 +2367,7 @@ beginObjectProperties
 major 4
 minor 0
 release 0
-x 556
+x 555
 y 110
 w 100
 h 20
@@ -2108,75 +2410,6 @@ offLabel "Reset to 0"
 useEnumNumeric
 font "helvetica-medium-r-12.0"
 endObjectProperties
-# (Group)
-object activeGroupClass
-beginObjectProperties
-major 4
-minor 0
-release 0
-x 50
-y 535
-w 220
-h 20
-
-beginGroup
-
-# (Related Display)
-object relatedDisplayClass
-beginObjectProperties
-major 4
-minor 0
-release 0
-x 170
-y 535
-w 100
-h 20
-fgColor rgb 0 0 0
-bgColor rgb 29440 57088 65280
-topShadowColor rgb 55808 55808 55808
-botShadowColor rgb 17920 17920 17920
-font "helvetica-medium-r-8.0"
-icon
-numPvs 2
-numDsps 1
-displayFileName {
-  0 "asynRecord.edl"
-}
-menuLabel {
-  0 "asynRecord"
-}
-symbols {
-  0 "P=$(P),R=$(R)AsynIO"
-}
-replaceSymbols {
-  0 1
-}
-endObjectProperties
-
-endGroup
-
-endObjectProperties
-
-
-# (Menu Button)
-object activeMenuButtonClass
-beginObjectProperties
-major 4
-minor 0
-release 0
-x 170
-y 485
-w 100
-h 20
-fgColor rgb 0 0 0
-bgColor rgb 29440 57088 65280
-inconsistentColor rgb 17920 17920 17920
-topShadowColor rgb 55808 55808 55808
-botShadowColor rgb 17920 17920 17920
-controlPv "$(P)$(R)ArrayCallbacks"
-indicatorPv "$(P)$(R)ArrayCallbacks"
-font "helvetica-medium-r-12.0"
-endObjectProperties
 
 # (Message Button)
 object activeMessageButtonClass
@@ -2184,8 +2417,8 @@ beginObjectProperties
 major 4
 minor 0
 release 0
-x 170
-y 510
+x 555
+y 185
 w 100
 h 20
 fgColor rgb 0 0 0
@@ -2193,13 +2426,38 @@ onColor rgb 29440 57088 65280
 offColor rgb 29440 57088 65280
 topShadowColor rgb 65280 65280 65280
 botShadowColor rgb 0 0 0
-controlPv "$(P)$(R)ProcessPlugin"
+controlPv "$(P)$(R)ClearQueue"
 pressValue "1"
 releaseValue 
-onLabel "Process"
-offLabel "Process"
+onLabel "Clear"
+offLabel "Clear"
 3d
 useEnumNumeric
 font "helvetica-medium-r-12.0"
 endObjectProperties
+
+# (Menu Button)
+object activeMenuButtonClass
+beginObjectProperties
+major 4
+minor 0
+release 0
+x 555
+y 160
+w 100
+h 20
+fgColor rgb 0 0 0
+bgColor rgb 29440 57088 65280
+inconsistentColor rgb 17920 17920 17920
+topShadowColor rgb 55808 55808 55808
+botShadowColor rgb 17920 17920 17920
+controlPv "$(P)$(R)ClearQueueOnDisable"
+indicatorPv "$(P)$(R)ClearQueueOnDisable"
+font "helvetica-medium-r-12.0"
+endObjectProperties
+
+endGroup
+
+endObjectProperties
+
 

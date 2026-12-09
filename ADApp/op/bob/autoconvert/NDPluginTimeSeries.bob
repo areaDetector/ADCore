@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--Saved on 2024-03-25 15:22:26 by epics-->
 <display version="2.0.0">
   <name>NDPluginTimeSeries</name>
   <x>581</x>
@@ -80,13 +79,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #20</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)TSAcquire</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)TSAcquire</pv_name>
     <text>Erase/Start</text>
     <x>483</x>
@@ -100,13 +92,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #23</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)TSAcquire</pv_name>
-        <value>0</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)TSAcquire</pv_name>
     <text>Stop</text>
     <x>573</x>
@@ -372,132 +357,132 @@
     <name>related display #81</name>
     <actions>
       <action type="open_display">
+        <description>$(T1)</description>
         <file>NDTimeSeriesPlot.opi</file>
         <macros>
           <RN>$(R1)</RN>
         </macros>
         <target>tab</target>
-        <description>$(T1)</description>
       </action>
       <action type="open_display">
+        <description>$(T2)</description>
         <file>NDTimeSeriesPlot.opi</file>
         <macros>
           <RN>$(R2)</RN>
         </macros>
         <target>tab</target>
-        <description>$(T2)</description>
       </action>
       <action type="open_display">
+        <description>$(T3)</description>
         <file>NDTimeSeriesPlot.opi</file>
         <macros>
           <RN>$(R3)</RN>
         </macros>
         <target>tab</target>
-        <description>$(T3)</description>
       </action>
       <action type="open_display">
+        <description>$(T4)</description>
         <file>NDTimeSeriesPlot.opi</file>
         <macros>
           <RN>$(R4)</RN>
         </macros>
         <target>tab</target>
-        <description>$(T4)</description>
       </action>
       <action type="open_display">
+        <description>$(T5)</description>
         <file>NDTimeSeriesPlot.opi</file>
         <macros>
           <RN>$(R5)</RN>
         </macros>
         <target>tab</target>
-        <description>$(T5)</description>
       </action>
       <action type="open_display">
+        <description>$(T6)</description>
         <file>NDTimeSeriesPlot.opi</file>
         <macros>
           <RN>$(R6)</RN>
         </macros>
         <target>tab</target>
-        <description>$(T6)</description>
       </action>
       <action type="open_display">
+        <description>$(T7)</description>
         <file>NDTimeSeriesPlot.opi</file>
         <macros>
           <RN>$(R7)</RN>
         </macros>
         <target>tab</target>
-        <description>$(T7)</description>
       </action>
       <action type="open_display">
+        <description>$(T8)</description>
         <file>NDTimeSeriesPlot.opi</file>
         <macros>
           <RN>$(R8)</RN>
         </macros>
         <target>tab</target>
-        <description>$(T8)</description>
       </action>
       <action type="open_display">
+        <description>$(T9)</description>
         <file>NDTimeSeriesPlot.opi</file>
         <macros>
           <RN>$(R9)</RN>
         </macros>
         <target>tab</target>
-        <description>$(T9)</description>
       </action>
       <action type="open_display">
+        <description>$(T10)</description>
         <file>NDTimeSeriesPlot.opi</file>
         <macros>
           <RN>$(R10)</RN>
         </macros>
         <target>tab</target>
-        <description>$(T10)</description>
       </action>
       <action type="open_display">
+        <description>$(T11)</description>
         <file>NDTimeSeriesPlot.opi</file>
         <macros>
           <RN>$(R11)</RN>
         </macros>
         <target>tab</target>
-        <description>$(T11)</description>
       </action>
       <action type="open_display">
+        <description>$(T12)</description>
         <file>NDTimeSeriesPlot.opi</file>
         <macros>
           <RN>$(R12)</RN>
         </macros>
         <target>tab</target>
-        <description>$(T12)</description>
       </action>
       <action type="open_display">
+        <description>$(T13)</description>
         <file>NDTimeSeriesPlot.opi</file>
         <macros>
           <RN>$(R13)</RN>
         </macros>
         <target>tab</target>
-        <description>$(T13)</description>
       </action>
       <action type="open_display">
+        <description>$(T14)</description>
         <file>NDTimeSeriesPlot.opi</file>
         <macros>
           <RN>$(R14)</RN>
         </macros>
         <target>tab</target>
-        <description>$(T14)</description>
       </action>
       <action type="open_display">
+        <description>$(T15)</description>
         <file>NDTimeSeriesPlot.opi</file>
         <macros>
           <RN>$(R15)</RN>
         </macros>
         <target>tab</target>
-        <description>$(T15)</description>
       </action>
       <action type="open_display">
+        <description>$(T16)</description>
         <file>NDTimeSeriesPlot.opi</file>
         <macros>
           <RN>$(R16)</RN>
         </macros>
         <target>tab</target>
-        <description>$(T16)</description>
       </action>
     </actions>
     <text>Plots</text>
@@ -557,13 +542,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #109</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)TSRead.PROC</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)TSRead.PROC</pv_name>
     <text>Read</text>
     <x>630</x>

@@ -60,24 +60,11 @@ value {
 }
 endObjectProperties
 
-# (Group)
-object activeGroupClass
-beginObjectProperties
-major 4
-minor 0
-release 0
-x 5
-y 40
-w 380
-h 555
-
-beginGroup
-
 # (Embedded Window)
 object activePipClass
 beginObjectProperties
 major 4
-minor 1
+minor 0
 release 0
 x 5
 y 40
@@ -95,12 +82,6 @@ displayFileName {
   0 "NDPluginBase.edl"
 }
 noScroll
-endObjectProperties
-
-endGroup
-
-visMin "A"
-visMax "1"
 endObjectProperties
 
 # (Rectangle)
@@ -2752,7 +2733,7 @@ displayFileName {
   8 "NDStatsTimeSeriesPlot.edl"
   9 "NDStatsTimeSeriesPlot.edl"
   10 "NDStatsTimeSeriesPlot.edl"
-  11 "NDStatsTimeSeriesBasicAll.edl"
+  11 "NDStatsTimeSeriesBasicAll.edl,R=$(R)TS:"
 }
 menuLabel {
   0 "Total"
@@ -2769,17 +2750,17 @@ menuLabel {
   11 "All"
 }
 symbols {
-  0 "P=$(P),R=$(R)TS:,RN=$(R)TSTotal"
-  1 "P=$(P),R=$(R)TS:,RN=$(R)TSNet"
-  2 "P=$(P),R=$(R)TS:,RN=$(R)TSMinValue"
-  3 "P=$(P),R=$(R)TS:,RN=$(R)TSMinX"
-  4 "P=$(P),R=$(R)TS:,RN=$(R)TSMinY"
-  5 "P=$(P),R=$(R)TS:,RN=$(R)TSMaxValue"
-  6 "P=$(P),R=$(R)TS:,RN=$(R)TSMaxX"
-  7 "P=$(P),R=$(R)TS:,RN=$(R)TSMaxY"
-  8 "P=$(P),R=$(R)TS:,RN=$(R)TSMeanValue"
-  9 "P=$(P),R=$(R)TS:,RN=$(R)TSSigma"
-  10 "P=$(P),R=$(R)TS:,RN=$(R)TSTimestamp"
+  0 "P=$(P),RN=$(R)TSTotal,R=$(R)TS:"
+  1 "P=$(P),RN=$(R)TSNet,R=$(R)TS:"
+  2 "P=$(P),RN=$(R)TSMinValue,R=$(R)TS:"
+  3 "P=$(P),RN=$(R)TSMinX,R=$(R)TS:"
+  4 "P=$(P),RN=$(R)TSMinY,R=$(R)TS:"
+  5 "P=$(P),RN=$(R)TSMaxValue,R=$(R)TS:"
+  6 "P=$(P),RN=$(R)TSMaxX,R=$(R)TS:"
+  7 "P=$(P),RN=$(R)TSMaxY,R=$(R)TS:"
+  8 "P=$(P),RN=$(R)TSMeanValue,R=$(R)TS:"
+  9 "P=$(P),RN=$(R)TSSigma,R=$(R)TS:"
+  10 "P=$(P),RN=$(R)TSTimestamp,R=$(R)TS:"
   11 "P=$(P),R=$(R)"
 }
 replaceSymbols {
@@ -2887,18 +2868,18 @@ menuLabel {
   12 "All"
 }
 symbols {
-  0 "P=$(P),R=$(R)TS:,RN=$(R)TSCentroidTotal"
-  1 "P=$(P),R=$(R)TS:,RN=$(R)TSCentroidX"
-  2 "P=$(P),R=$(R)TS:,RN=$(R)TSCentroidY"
-  3 "P=$(P),R=$(R)TS:,RN=$(R)TSSigmaX"
-  4 "P=$(P),R=$(R)TS:,RN=$(R)TSSigmaY"
-  5 "P=$(P),R=$(R)TS:,RN=$(R)TSSkewX"
-  6 "P=$(P),R=$(R)TS:,RN=$(R)TSSkewY"
-  7 "P=$(P),R=$(R)TS:,RN=$(R)TSKurtosisX"
-  8 "P=$(P),R=$(R)TS:,RN=$(R)TSKurtosisY"
-  9 "P=$(P),R=$(R)TS:,RN=$(R)TSSigmaXY"
-  10 "P=$(P),R=$(R)TS:,RN=$(R)TSEccentricity"
-  11 "P=$(P),R=$(R)TS:,RN=$(R)TSOrientation"
+  0 "P=$(P),RN=$(R)TSCentroidTotal,R=$(R)TS:"
+  1 "P=$(P),RN=$(R)TSCentroidX,R=$(R)TS:"
+  2 "P=$(P),RN=$(R)TSCentroidY,R=$(R)TS:"
+  3 "P=$(P),RN=$(R)TSSigmaX,R=$(R)TS:"
+  4 "P=$(P),RN=$(R)TSSigmaY,R=$(R)TS:"
+  5 "P=$(P),RN=$(R)TSSkewX,R=$(R)TS:"
+  6 "P=$(P),RN=$(R)TSSkewY,R=$(R)TS:"
+  7 "P=$(P),RN=$(R)TSKurtosisX,R=$(R)TS:"
+  8 "P=$(P),RN=$(R)TSKurtosisY,R=$(R)TS:"
+  9 "P=$(P),RN=$(R)TSSigmaXY,R=$(R)TS:"
+  10 "P=$(P),RN=$(R)TSEccentricity,R=$(R)TS:"
+  11 "P=$(P),RN=$(R)TSOrientation,R=$(R)TS:"
   12 "P=$(P),R=$(R)"
 }
 replaceSymbols {

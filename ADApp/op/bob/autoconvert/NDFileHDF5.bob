@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--Saved on 2024-03-25 15:22:24 by epics-->
 <display version="2.0.0">
   <name>NDFileHDF5</name>
   <x>85</x>
@@ -481,7 +480,7 @@
     </background_color>
     <transparent>true</transparent>
   </widget>
-  <widget type="group" version="2.0.0">
+  <widget type="group" version="3.0.0">
     <name>composite #102</name>
     <x>740</x>
     <y>615</y>
@@ -679,13 +678,6 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #145</name>
-    <actions>
-      <action type="write_pv">
-        <pv_name>$(P)$(R)FlushNow</pv_name>
-        <value>1</value>
-        <description>Write</description>
-      </action>
-    </actions>
     <pv_name>$(P)$(R)FlushNow</pv_name>
     <text>Flush now</text>
     <x>910</x>
@@ -835,14 +827,14 @@
     <name>related display #175</name>
     <actions>
       <action type="open_display">
+        <description>Extra dimensions</description>
         <file>NDFileHDF5_ExtraDims.opi</file>
         <target>tab</target>
-        <description>Extra dimensions</description>
       </action>
       <action type="open_display">
+        <description>Positions</description>
         <file>NDFileHDF5_Positions.opi</file>
         <target>tab</target>
-        <description>Positions</description>
       </action>
     </actions>
     <text></text>
@@ -960,7 +952,7 @@
     <show_units>false</show_units>
     <border_alarm_sensitive>false</border_alarm_sensitive>
   </widget>
-  <widget type="group" version="2.0.0">
+  <widget type="group" version="3.0.0">
     <name>composite #201</name>
     <x>400</x>
     <y>734</y>
@@ -968,7 +960,7 @@
     <height>68</height>
     <style>3</style>
     <transparent>true</transparent>
-    <widget type="group" version="2.0.0">
+    <widget type="group" version="3.0.0">
       <name>composite #204</name>
       <width>641</width>
       <height>68</height>
@@ -1599,9 +1591,9 @@
     <name>related display #337</name>
     <actions>
       <action type="open_display">
+        <description>All chunking</description>
         <file>NDFileHDF5_ChunkingFull.opi</file>
         <target>tab</target>
-        <description>All chunking</description>
       </action>
     </actions>
     <text>More</text>
