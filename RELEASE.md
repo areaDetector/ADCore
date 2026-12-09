@@ -61,6 +61,11 @@ files respectively, in the configure/ directory of the appropriate release of th
 ### NDFileHDF
   * Added support for direct chunk write for NDArrays compressed with the lz4hd5 codec.
 
+### NDPluginStats
+  * Added X and Y axis arrays with optional scaling for the Profile plots.
+    The horizontal axis of the plot will be pixel number if ScaleX or ScaleY are 1.0.
+    Other values of the scaling can be used display in engineering unit, e.g. mm or microns.
+
 ### Plugin SDK versions
   * Plugins that use third-party libraries (NDFileHDF5, NDFileJPEG, NDFileMagick, NDFileNetCDF,
     NDFileNexus, NDFileTIFF, NDPluginPva, NDPluginPvxs) now report the library version in SDKVersion_RBV.
