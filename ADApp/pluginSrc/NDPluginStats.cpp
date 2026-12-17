@@ -335,13 +335,10 @@ asynStatus NDPluginStats::doComputeProfilesT(NDArray *pArray, NDStats_t *pStats)
     epicsType *pData = (epicsType *)pArray->pData;
     epicsType *pCentroid, *pCursor;
     size_t ix, iy;
-    double scaleX, scaleY;
 
     if (pArray->ndims > 2) return(asynError);
 
     /* Compute the X and Y profiles at the centroid and cursor positions */
-    getDoubleParam(NDPluginStatsProfileScaleX, &scaleX);
-    getDoubleParam(NDPluginStatsProfileScaleY, &scaleY);
     iy = (size_t) (pStats->centroidY + 0.5);
     iy = MAX(iy, 0);
     iy = MIN(iy, pStats->profileSizeY-1);
@@ -353,7 +350,6 @@ asynStatus NDPluginStats::doComputeProfilesT(NDArray *pArray, NDStats_t *pStats)
     for (ix=0; ix<pStats->profileSizeX; ix++) {
         pStats->profileX[profCentroid][ix] = (double)*pCentroid++;
         pStats->profileX[profCursor][ix]   = (double)*pCursor++;
-        pStats->profileAxisX[ix] = (double)ix * scaleX;
     }
     ix = (size_t) (pStats->centroidX + 0.5);
     ix = MAX(ix, 0);
@@ -368,10 +364,10 @@ asynStatus NDPluginStats::doComputeProfilesT(NDArray *pArray, NDStats_t *pStats)
     for (iy=0; iy<pStats->profileSizeY; iy++) {
         pStats->profileY[profCentroid][iy] = (double)*pCentroid;
         pStats->profileY[profCursor][iy]   = (double)*pCursor;
-        pStats->profileAxisY[iy] = (double)iy * scaleY;
         pCentroid += pStats->profileSizeX;
         pCursor   += pStats->profileSizeX;
     }
+    computeProfileAxes(pArray);
 
     return(asynSuccess);
 }
@@ -418,6 +414,30 @@ asynStatus NDPluginStats::doComputeProfiles(NDArray *pArray, NDStats_t *pStats)
     return(status);
 }
 
+asynStatus NDPluginStats::computeProfileAxes(NDArray *pArray)
+{
+    double scaleX, scaleY;
+    size_t sizeX=0, sizeY=0, i;
+
+    getDoubleParam(NDPluginStatsProfileScaleX, &scaleX);
+    getDoubleParam(NDPluginStatsProfileScaleY, &scaleY);
+    if (pArray->ndims > 0)  sizeX = pArray->dims[0].size;
+    if (pArray->ndims == 1) sizeY = 1;
+    if (pArray->ndims > 1)  sizeY = pArray->dims[1].size;
+    double *profileAxisX = new double[sizeX];
+    double *profileAxisY = new double[sizeY];
+    for (i=0; i<sizeX; i++) {
+        profileAxisX[i] = (double)i * scaleX;
+    }
+    for (i=0; i<sizeY; i++) {
+        profileAxisY[i] = (double)i * scaleY;
+    }
+    doCallbacksFloat64Array(profileAxisX,  sizeX, NDPluginStatsProfileAxisX, 0);
+    doCallbacksFloat64Array(profileAxisY,  sizeY, NDPluginStatsProfileAxisY, 0);
+    delete[] profileAxisX;
+    delete[] profileAxisY;
+    return asynSuccess;
+}
 
 /** Callback function that is called by the NDArray driver with new NDArray data.
   * Does image statistics.
@@ -478,13 +498,11 @@ void NDPluginStats::processCallbacks(NDArray *pArray)
         for (i=0; i<MAX_PROFILE_TYPES; i++) {
             pStats->profileX[i] = (double *)calloc(pStats->profileSizeX, sizeof(double));
         }
-        pStats->profileAxisX = (double *)calloc(pStats->profileSizeX, sizeof(double));
         pStats->profileSizeY = sizeY;
         setIntegerParam(NDPluginStatsProfileSizeY, (int)pStats->profileSizeY);
         for (i=0; i<MAX_PROFILE_TYPES; i++) {
             pStats->profileY[i] = (double *)calloc(pStats->profileSizeY, sizeof(double));
         }
-        pStats->profileAxisY = (double *)calloc(pStats->profileSizeY, sizeof(double));
    }
 
     if (computeHistogram) {
@@ -635,8 +653,6 @@ void NDPluginStats::processCallbacks(NDArray *pArray)
         doCallbacksFloat64Array(pStats->profileY[profCentroid],  pStats->profileSizeY, NDPluginStatsProfileCentroidY, 0);
         doCallbacksFloat64Array(pStats->profileX[profCursor],    pStats->profileSizeX, NDPluginStatsProfileCursorX, 0);
         doCallbacksFloat64Array(pStats->profileY[profCursor],    pStats->profileSizeY, NDPluginStatsProfileCursorY, 0);
-        doCallbacksFloat64Array(pStats->profileAxisX,            pStats->profileSizeX, NDPluginStatsProfileAxisX, 0);
-        doCallbacksFloat64Array(pStats->profileAxisY,            pStats->profileSizeY, NDPluginStatsProfileAxisY, 0);
         setDoubleParam(NDPluginStatsCursorVal,     pStats->cursorValue);
     }
 
@@ -738,6 +754,11 @@ asynStatus  NDPluginStats::writeFloat64(asynUser *pasynUser, epicsFloat64 value)
     if ((function == NDPluginStatsHistMin)  ||
         (function == NDPluginStatsHistMax)) {
         status = computeHistX();
+    } else if ((function == NDPluginStatsProfileScaleX)  ||
+               (function == NDPluginStatsProfileScaleY)) {
+        if (this->pArrays[0]) {
+            status = computeProfileAxes(this->pArrays[0]);
+        }
     } else {
         /* If this parameter belongs to a base class call its method */
         if (function < FIRST_NDPLUGIN_STATS_PARAM) status = NDPluginDriver::writeFloat64(pasynUser, value);

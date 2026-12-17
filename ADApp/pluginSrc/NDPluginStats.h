@@ -72,8 +72,6 @@ typedef struct NDStats {
     double  orientation;
     double  *profileX[MAX_PROFILE_TYPES];
     double  *profileY[MAX_PROFILE_TYPES];
-    double  *profileAxisX;
-    double  *profileAxisY;
     size_t profileSizeX;
     size_t profileSizeY;
     size_t cursorX;
@@ -177,6 +175,7 @@ public:
     asynStatus doComputeCentroid(NDArray *pArray, NDStats_t *pStats);
     template <typename epicsType> asynStatus doComputeProfilesT(NDArray *pArray, NDStats_t *pStats);
     asynStatus doComputeProfiles(NDArray *pArray, NDStats_t *pStats);
+    asynStatus computeProfileAxes(NDArray *pArray);
     template <typename epicsType> asynStatus doComputeHistogramT(NDArray *pArray, NDStats_t *pStats);
     asynStatus doComputeHistogram(NDArray *pArray, NDStats_t *pStats);
 
