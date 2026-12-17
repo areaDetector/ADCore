@@ -106,6 +106,9 @@ ifeq ($(WITH_HDF5),YES)
   else
     USR_CXXFLAGS_WIN32    += -DH5_BUILT_AS_STATIC_LIB
     USR_CFLAGS_WIN32      += -DH5_BUILT_AS_STATIC_LIB
+    ifeq ($(SHARED_LIBRARIES), YES)
+      LIB_SYS_LIBS_WIN32    += shlwapi
+    endif
   endif
 endif
 
