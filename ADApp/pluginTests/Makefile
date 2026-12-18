@@ -42,6 +42,7 @@ ifeq ($(WITH_BOOST),YES)
   ADTestUtility_SRCS += CodecPluginWrapper.cpp
   ADTestUtility_SRCS += AttributePluginWrapper.cpp
   ADTestUtility_SRCS += ColorConvertPluginWrapper.cpp
+  ADTestUtility_SRCS += ProcessPluginWrapper.cpp
   ifeq ($(WITH_JSON), YES)
     ADTestUtility_SRCS += BadPixelPluginWrapper.cpp
   endif
@@ -65,6 +66,7 @@ ifeq ($(WITH_BOOST),YES)
   plugin-test_SRCS += test_NDPluginAttrPlot.cpp
   plugin-test_SRCS += test_NDPluginROI.cpp
   plugin-test_SRCS += test_NDPluginOverlay.cpp
+  plugin-test_SRCS += test_NDPluginProcess.cpp
   ifeq ($(WITH_JSON), YES)
     plugin-test_SRCS += test_NDPluginBadPixel.cpp
   endif
