@@ -17,6 +17,199 @@
 
 static const char *driverName="NDPluginProcess";
 
+namespace {
+
+// Block size used for processing chunks of the image at a time
+// Keeping this small enough to fit into CPU cache speeds up processing performance
+const size_t processBlockSize = 256;
+
+// Types for function pointers used to load and store blocks of pixels
+typedef void (*LoadBlockFn)(const void *pIn, size_t offset, double *pOut, size_t n);
+typedef void (*StoreBlockFn)(const double *pIn, void *pOut, size_t offset, size_t n);
+
+/**
+ * Loads a block of data from the input array starting at the given offset.
+ */
+template <typename epicsType>
+void loadBlock(const void *pIn, size_t offset, double *pOut, size_t n)
+{
+    const epicsType *pData = (const epicsType *)pIn + offset;
+    for (size_t i=0; i<n; i++) pOut[i] = (double)pData[i];
+}
+
+/**
+ * Stores a block of data into the output array starting at the given offset.
+ */
+template <typename epicsType>
+void storeBlock(const double *pIn, void *pOut, size_t offset, size_t n)
+{
+    epicsType *pData = (epicsType *)pOut + offset;
+    for (size_t i=0; i<n; i++) pData[i] = (epicsType)pIn[i];
+}
+
+/**
+ * Returns a function pointer to the appropriate loadBlock function for the given NDDataType_t.
+ * Returns NULL if the data type is not supported.
+ */
+LoadBlockFn getLoadBlockFn(NDDataType_t dataType) {
+    switch (dataType) {
+        case NDInt8:    return loadBlock<epicsInt8>;
+        case NDUInt8:   return loadBlock<epicsUInt8>;
+        case NDInt16:   return loadBlock<epicsInt16>;
+        case NDUInt16:  return loadBlock<epicsUInt16>;
+        case NDInt32:   return loadBlock<epicsInt32>;
+        case NDUInt32:  return loadBlock<epicsUInt32>;
+        case NDInt64:   return loadBlock<epicsInt64>;
+        case NDUInt64:  return loadBlock<epicsUInt64>;
+        case NDFloat32: return loadBlock<epicsFloat32>;
+        case NDFloat64: return loadBlock<epicsFloat64>;
+        default:        return NULL;
+    }
+}
+
+/**
+ * Returns a function pointer to the appropriate storeBlock function for the given NDDataType_t.
+ * Returns NULL if the data type is not supported.
+ */
+StoreBlockFn getStoreBlockFn(NDDataType_t dataType) {
+    switch (dataType) {
+        case NDInt8:    return storeBlock<epicsInt8>;
+        case NDUInt8:   return storeBlock<epicsUInt8>;
+        case NDInt16:   return storeBlock<epicsInt16>;
+        case NDUInt16:  return storeBlock<epicsUInt16>;
+        case NDInt32:   return storeBlock<epicsInt32>;
+        case NDUInt32:  return storeBlock<epicsUInt32>;
+        case NDInt64:   return storeBlock<epicsInt64>;
+        case NDUInt64:  return storeBlock<epicsUInt64>;
+        case NDFloat32: return storeBlock<epicsFloat32>;
+        case NDFloat64: return storeBlock<epicsFloat64>;
+        default:        return NULL;
+    }
+}
+
+/**
+ * Applies all enabled operations in a single pass over the data
+ * 
+ * \param[in] load Function pointer to the appropriate loadBlock function for the input data type.
+ * \param[in] pIn Pointer to the input array.
+ * \param[in] store Function pointer to the appropriate storeBlock function for the output data type.
+ * \param[in] pOut Pointer to the output array.
+ * \param[in] nElements Number of elements in the input and output arrays.
+ * \param[in] autoOffsetScale Whether to automatically compute offset and scale.
+ * \param[in,out] pMinValue Pointer to store the minimum value found (if autoOffsetScale is enabled).
+ * \param[in,out] pMaxValue Pointer to store the maximum value found (if autoOffsetScale is enabled).
+ * \param[in] background Pointer to the background array (NULL if not used).
+ * \param[in] flatFieldMult Pointer to the flat field multiplier array (NULL if not used).
+ * \param[in] enableOffsetScale Whether to apply offset and scale.
+ * \param[in] offset Offset value to apply.
+ * \param[in] scale Scale value to apply.
+ * \param[in] enableHighClip Whether to apply high clipping.
+ * \param[in] highClipThresh Threshold for high clipping.
+ * \param[in] highClipValue Value to set for high clipping.
+ * \param[in] enableLowClip Whether to apply low clipping.
+ * \param[in] lowClipThresh Threshold for low clipping.
+ * \param[in] lowClipValue Value to set for low clipping.
+ * \param[in,out] filter Pointer to the filter array (NULL if not used).
+ * \param[in] initFilter Whether to initialize the filter with the processed data.
+ * \param[in] resetFilter Whether to reset the filter.
+ * \param[in] rOffset Recursive filter offset.
+ * \param[in] rc1 Recursive filter coefficient 1.
+ * \param[in] rc2 Recursive filter coefficient 2.
+ * \param[in] oOffset Output offset.
+ * \param[in] O1 Output coefficient 1.
+ * \param[in] O2 Output coefficient 2.
+ * \param[in] fOffset Filter offset.
+ * \param[in] F1 Filter coefficient 1.
+ * \param[in] F2 Filter coefficient 2.
+ */
+void processKernel(LoadBlockFn load, const void *pIn, StoreBlockFn store, void *pOut, size_t nElements,
+                   bool autoOffsetScale, double *pMinValue, double *pMaxValue,
+                   const double *background, const double *flatFieldMult,
+                   bool enableOffsetScale, double offset, double scale,
+                   bool enableHighClip, double highClipThresh, double highClipValue,
+                   bool enableLowClip, double lowClipThresh, double lowClipValue,
+                   double *filter, bool initFilter, bool resetFilter,
+                   double rOffset, double rc1, double rc2,
+                   double oOffset, double O1, double O2,
+                   double fOffset, double F1, double F2)
+{
+    double v[processBlockSize];
+    double minValue = 0, maxValue = 1;
+
+    // Process the input array in blocks of size processBlockSize
+    for (size_t start=0; start<nElements; start+=processBlockSize) {
+        size_t n = nElements - start;
+        if (n > processBlockSize) n = processBlockSize;
+        size_t i;
+
+        // Get the next block of input data
+        load(pIn, start, v, n);
+
+        // Compute min and max values if auto offset/scale is enabled
+        if (autoOffsetScale) {
+            if (start == 0) minValue = maxValue = v[0];
+            for (i=0; i<n; i++) {
+                minValue = (v[i] < minValue) ? v[i] : minValue;
+                maxValue = (v[i] > maxValue) ? v[i] : maxValue;
+            }
+        }
+        // Subtract background if provided
+        if (background) {
+            const double *b = background + start;
+            for (i=0; i<n; i++) v[i] -= b[i];
+        }
+        // Multiply by flat field if provided
+        if (flatFieldMult) {
+            const double *m = flatFieldMult + start;
+            for (i=0; i<n; i++) v[i] *= m[i];
+        }
+        // Apply offset and scale if enabled
+        if (enableOffsetScale) {
+            for (i=0; i<n; i++) v[i] = (v[i] + offset)*scale;
+        }
+        // Apply high clipping if enabled
+        if (enableHighClip) {
+            for (i=0; i<n; i++) v[i] = (v[i] > highClipThresh) ? highClipValue : v[i];
+        }
+        // Apply low clipping if enabled
+        if (enableLowClip) {
+            for (i=0; i<n; i++) v[i] = (v[i] < lowClipThresh) ? lowClipValue : v[i];
+        }
+        // Apply filter if provided
+        if (filter) {
+            double *f = filter + start;
+            if (initFilter) {
+                for (i=0; i<n; i++) f[i] = v[i];
+            }
+            if (resetFilter) {
+                for (i=0; i<n; i++) {
+                    double newFilter = rOffset;
+                    if (rc1) newFilter += rc1*f[i];
+                    if (rc2) newFilter += rc2*v[i];
+                    f[i] = newFilter;
+                }
+            }
+            for (i=0; i<n; i++) {
+                double newData = oOffset;
+                if (O1) newData += O1 * f[i];
+                if (O2) newData += O2 * v[i];
+                double newFilter = fOffset;
+                if (F1) newFilter += F1 * f[i];
+                if (F2) newFilter += F2 * v[i];
+                v[i] = newData;
+                f[i] = newFilter;
+            }
+        }
+        // Store the processed block if a store function is provided
+        if (store) store(v, pOut, start, n);
+    }
+    // Update the output min and max values
+    *pMinValue = minValue;
+    *pMaxValue = maxValue;
+}
+
+} // namespace
+
 
 /** Callback function that is called by the NDArray driver with new NDArray data.
   * Does image processing.
@@ -29,29 +222,33 @@ void NDPluginProcess::processCallbacks(NDArray *pArray)
      * structures don't need to be protected.
      */
     size_t i;
-    NDArray *pScratch=NULL;
-    double  *data, newData, newFilter;
     NDArrayInfo arrayInfo;
-    double  *background=NULL, *flatField=NULL, *filter=NULL;
-    double  value;
+    NDArray *pBackgroundLocal=NULL, *pFlatFieldMultLocal=NULL;
     size_t  nElements;
+    size_t  dimSizes[ND_ARRAY_MAX_DIMS];
     int     saveBackground, enableBackground, validBackground;
     int     saveFlatField,  enableFlatField,  validFlatField;
     double  scaleFlatField;
     int     enableOffsetScale, autoOffsetScale;
-    double  offset, scale, minValue, maxValue;
+    double  offset=0, scale=1, minValue, maxValue;
     double  lowClipThresh=0, highClipThresh=0;
     double  lowClipValue=0, highClipValue=0;
     int     enableLowClip, enableHighClip;
     int     resetFilter, autoResetFilter, filterCallbacks, doCallbacks=1;
-    int     enableFilter, numFilter;
+    int     enableFilter, numFilter=0;
     int     dataType;
     int     anyProcess;
-    double  oOffset, fOffset, rOffset, oScale, fScale;
-    double  oc1, oc2, oc3, oc4;
-    double  fc1, fc2, fc3, fc4;
-    double  rc1, rc2;
-    double  F1, F2, O1, O2;
+    double  oOffset=0, fOffset=0, rOffset=0, oScale=0, fScale=0;
+    double  oc1=0, oc2=0, oc3=0, oc4=0;
+    double  fc1=0, fc2=0, fc3=0, fc4=0;
+    double  rc1=0, rc2=0;
+    bool    initFilter = false;
+    LoadBlockFn  load = NULL;
+    StoreBlockFn store = NULL;
+    void    *pOut = NULL;
+    const double *background = NULL, *flatFieldMult = NULL;
+    double  *filter = NULL;
+    double  O1 = 0, O2 = 0, F1 = 0, F2 = 0;
 
     NDArray *pArrayOut = NULL;
     static const char* functionName = "processCallbacks";
@@ -92,7 +289,6 @@ void NDPluginProcess::processCallbacks(NDArray *pArray)
     }
     if (enableFilter) {
         getIntegerParam(NDPluginProcessNumFilter,       &numFilter);
-        if (numFilter < 1) numFilter = 1;
         getDoubleParam (NDPluginProcessOOffset,         &oOffset);
         getDoubleParam (NDPluginProcessOScale,          &oScale);
         getDoubleParam (NDPluginProcessOC1,             &oc1);
@@ -110,8 +306,6 @@ void NDPluginProcess::processCallbacks(NDArray *pArray)
         getDoubleParam (NDPluginProcessRC2,             &rc2);
     }
 
-    /* Release the lock now that we are only doing things that don't involve memory other thread
-     * cannot access */
     /* Special case for automatic data type */
     if (dataType == -1) dataType = (int)pArray->dataType;
 
@@ -125,10 +319,34 @@ void NDPluginProcess::processCallbacks(NDArray *pArray)
     if (this->pFlatField && (nElements == this->nFlatFieldElements)) validFlatField = 1;
     setIntegerParam(NDPluginProcessValidFlatField, validFlatField);
 
-    if (validBackground && enableBackground)
-        background = (double *)this->pBackground->pData;
-    if (validFlatField && enableFlatField)
-        flatField = (double *)this->pFlatField->pData;
+    /* Hold references so writeInt32() can replace these arrays while we process without the lock */
+    if (validBackground && enableBackground) {
+        pBackgroundLocal = this->pBackground;
+        pBackgroundLocal->reserve();
+    }
+    if (validFlatField && enableFlatField) {
+        /* Cache scaleFlatField/flatField so the per-pixel work is a multiply instead of a divide */
+        if (!this->pFlatFieldMult || (this->flatFieldMultScale != scaleFlatField)) {
+            if (this->pFlatFieldMult) this->pFlatFieldMult->release();
+            this->pFlatFieldMult = this->pNDArrayPool->alloc(1, &nElements, NDFloat64, 0, NULL);
+            if (this->pFlatFieldMult) {
+                const double *flatField = (const double *)this->pFlatField->pData;
+                double *mult = (double *)this->pFlatFieldMult->pData;
+                for (i=0; i<nElements; i++) {
+                    mult[i] = (flatField[i] != 0.) ? scaleFlatField / flatField[i] : 1.0;
+                }
+                this->flatFieldMultScale = scaleFlatField;
+            } else {
+                asynPrint(this->pasynUserSelf, ASYN_TRACE_ERROR,
+                    "%s:%s cannot allocate flat field array; flat field correction not applied.\n",
+                    driverName, functionName);
+            }
+        }
+        if (this->pFlatFieldMult) {
+            pFlatFieldMultLocal = this->pFlatFieldMult;
+            pFlatFieldMultLocal->reserve();
+        }
+    }
 
     anyProcess = ((enableBackground && validBackground) ||
                   (enableFlatField && validFlatField)   ||
@@ -137,6 +355,9 @@ void NDPluginProcess::processCallbacks(NDArray *pArray)
                    enableHighClip                       ||
                    enableLowClip                        ||
                    enableFilter);
+
+    /* Release the lock now that we are only doing things that don't involve memory other thread
+     * cannot access */
     this->unlock();
     /* If no processing is to be done just convert the input array and do callbacks */
     if (!anyProcess) {
@@ -145,98 +366,87 @@ void NDPluginProcess::processCallbacks(NDArray *pArray)
         goto doCallbacks;
     }
 
-    /* Make a copy of the array converted to double, because we cannot modify the input array */
-    this->pNDArrayPool->convert(pArray, &pScratch, NDFloat64);
-    if (NULL == pScratch) {
+    // Based on the data type of the input array and requested output, get function pointers
+    // that can be used to load/store blocks of pixels.
+    load  = getLoadBlockFn(pArray->dataType);
+    store = getStoreBlockFn((NDDataType_t)dataType);
+    if (!pArray->codec.empty() || !load || !store) {
         asynPrint(this->pasynUserSelf, ASYN_TRACE_ERROR,
-            "%s:%s Processing aborted; cannot allocate an NDArray for storage of temporary data.\n",
+            "%s:%s Processing aborted; unsupported compressed data or data type.\n",
             driverName, functionName);
         goto doCallbacks;
     }
-    data = (double *)pScratch->pData;
 
-    if (nElements > 0) {
-        minValue = data[0];
-        maxValue = data[0];
-    } else {
-        minValue = 0;
-        maxValue = 1;
-    }
-    for (i=0; i<nElements; i++) {
-        value = data[i];
-        if (autoOffsetScale) {
-            if (data[i] < minValue) minValue = data[i];
-            if (data[i] > maxValue) maxValue = data[i];
-        }
-        if (background) value -= background[i];
-        if (flatField) {
-            if (flatField[i] != 0.) value *= scaleFlatField / flatField[i];
-        }
-        if (enableOffsetScale) value = (value + offset)*scale;
-        if (enableHighClip && (value > highClipThresh)) value = highClipValue;
-        if (enableLowClip  && (value < lowClipThresh))  value = lowClipValue;
-        data[i] = value;
-    }
+    // Get pointers to the background and flat field data if available
+    if (pBackgroundLocal)    background    = (const double *)pBackgroundLocal->pData;
+    if (pFlatFieldMultLocal) flatFieldMult = (const double *)pFlatFieldMultLocal->pData;
 
+    for (i=0; i<(size_t)pArray->ndims; i++) dimSizes[i] = pArray->dims[i].size;
+
+    // If we're filtering, check if the current filter array matches the input array size and allocate if necessary
     if (enableFilter) {
         if (this->pFilter) {
-            this->pFilter->getInfo(&arrayInfo);
-            if (nElements != arrayInfo.nElements) {
+            NDArrayInfo filterInfo;
+            this->pFilter->getInfo(&filterInfo);
+            if (nElements != filterInfo.nElements) {
                 this->pFilter->release();
                 this->pFilter = NULL;
             }
         }
         if (!this->pFilter) {
-            /* There is not a current filter array */
-            /* Make a copy of the current array, converted to double type */
-            this->pNDArrayPool->convert(pScratch, &this->pFilter, NDFloat64);
+            /* There is not a current filter array; it is seeded with the processed data */
+            this->pFilter = this->pNDArrayPool->alloc(pArray->ndims, dimSizes, NDFloat64, 0, NULL);
             if (NULL == this->pFilter) {
                 asynPrint(this->pasynUserSelf, ASYN_TRACE_ERROR,
                     "%s:%s Processing aborted; cannot allocate an NDArray to store the filter.\n",
                     driverName,functionName);
                 goto doCallbacks;
             }
+            initFilter = true;
             resetFilter = 1;
         }
         if ((this->numFiltered >= numFilter) && autoResetFilter)
           resetFilter = 1;
-        if (resetFilter) {
-            filter = (double *)this->pFilter->pData;
-            for (i=0; i<nElements; i++) {
-                newFilter = rOffset;
-                if (rc1) newFilter += rc1*filter[i];
-                if (rc2) newFilter += rc2*data[i];
-                filter[i] = newFilter;
-            }
-            this->numFiltered = 0;
-        }
-        /* Do the filtering */
+        if (resetFilter) this->numFiltered = 0;
         if (this->numFiltered < numFilter) this->numFiltered++;
         filter = (double *)this->pFilter->pData;
         O1 = oScale * (oc1 + oc2/this->numFiltered);
         O2 = oScale * (oc3 + oc4/this->numFiltered);
         F1 = fScale * (fc1 + fc2/this->numFiltered);
         F2 = fScale * (fc3 + fc4/this->numFiltered);
-        for (i=0; i<nElements; i++) {
-            newData   = oOffset;
-            if (O1) newData += O1 * filter[i];
-            if (O2) newData += O2 * data[i];
-            newFilter = fOffset;
-            if (F1) newFilter += F1 * filter[i];
-            if (F2) newFilter += F2 * data[i];
-            data[i] = newData;
-            filter[i] = newFilter;
-        }
         if ((this->numFiltered != numFilter) && filterCallbacks)
           doCallbacks = 0;
     }
 
     if (doCallbacks) {
-      /* Convert the array to the desired output data type */
-      this->pNDArrayPool->convert(pScratch, &pArrayOut, (NDDataType_t)dataType);
+        /* Write the processed data directly into an array of the desired output data type */
+        pArrayOut = this->pNDArrayPool->alloc(pArray->ndims, dimSizes, (NDDataType_t)dataType, 0, NULL);
+        if (NULL == pArrayOut) {
+            asynPrint(this->pasynUserSelf, ASYN_TRACE_ERROR,
+                "%s:%s Processing aborted; cannot allocate an NDArray for the output.\n",
+                driverName, functionName);
+            goto doCallbacks;
+        }
+        this->pNDArrayPool->copy(pArray, pArrayOut, false, true, false);
+        pOut = pArrayOut->pData;
+    } else {
+        // Without callbacks, we set the store function to NULL so that the processed data is not stored anywhere
+        store = NULL;
     }
 
-    if (autoOffsetScale && (NULL != pArrayOut) && (maxValue > minValue)) {
+    processKernel(load, pArray->pData, store, pOut, nElements,
+                  autoOffsetScale != 0, &minValue, &maxValue,
+                  background, flatFieldMult,
+                  enableOffsetScale != 0, offset, scale,
+                  enableHighClip != 0, highClipThresh, highClipValue,
+                  enableLowClip != 0, lowClipThresh, lowClipValue,
+                  filter, initFilter, resetFilter != 0,
+                  rOffset, rc1, rc2,
+                  oOffset, O1, O2,
+                  fOffset, F1, F2);
+
+    // If auto offset and scale is enabled, update the scale and offset based on the processed data
+    if (autoOffsetScale && (NULL != pArrayOut)) {
         pArrayOut->getInfo(&arrayInfo);
         double maxScale = pow(2., arrayInfo.bytesPerElement*8) - 1;
         scale = maxScale /(maxValue-minValue);
@@ -251,14 +461,18 @@ void NDPluginProcess::processCallbacks(NDArray *pArray)
     }
 
     doCallbacks:
+    // Release any local background or flat field arrays
+    if (pBackgroundLocal)    pBackgroundLocal->release();
+    if (pFlatFieldMultLocal) pFlatFieldMultLocal->release();
+
     /* We must exit with the mutex locked */
     this->lock();
 
     if (doCallbacks && (NULL != pArrayOut)) {
         NDPluginDriver::endProcessCallbacks(pArrayOut, false, true);
+    } else if (NULL != pArrayOut) {
+        pArrayOut->release();
     }
-
-    if (NULL != pScratch) pScratch->release();
 
     setIntegerParam(NDPluginProcessNumFiltered, this->numFiltered);
     if (autoOffsetScale && this->pArrays[0] != NULL) {
@@ -301,6 +515,8 @@ asynStatus NDPluginProcess::writeInt32(asynUser *pasynUser, epicsInt32 value)
         setIntegerParam(NDPluginProcessSaveFlatField, 0);
         if (this->pFlatField) this->pFlatField->release();
         this->pFlatField = NULL;
+        if (this->pFlatFieldMult) this->pFlatFieldMult->release();
+        this->pFlatFieldMult = NULL;
         setIntegerParam(NDPluginProcessValidFlatField, 0);
         if (this->pArrays[0]) {
             /* Make a copy of the current array, converted to double type */
@@ -417,6 +633,8 @@ NDPluginProcess::NDPluginProcess(const char *portName, int queueSize, int blocki
 
     this->pBackground = NULL;
     this->pFlatField  = NULL;
+    this->pFlatFieldMult = NULL;
+    this->flatFieldMultScale = 0.;
     this->pFilter     = NULL;
     setIntegerParam(NDPluginProcessValidBackground, 0);
     setIntegerParam(NDPluginProcessValidFlatField, 0);

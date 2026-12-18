@@ -129,6 +129,13 @@ private:
     size_t  nBackgroundElements;
     NDArray *pFlatField;
     size_t  nFlatFieldElements;
+
+    /* Cached ScaleFlatField/flatField per pixel (1 where flatField == 0), so flat field
+     * correction is a multiply instead of a divide. Rebuilt when a new flat field is saved
+     * or ScaleFlatField changes (flatFieldMultScale is the scale it was built with). */
+    NDArray *pFlatFieldMult;
+    double  flatFieldMultScale;
+
     NDArray *pFilter;
     int  numFiltered;
 };
