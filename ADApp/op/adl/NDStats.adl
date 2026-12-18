@@ -1,7 +1,7 @@
 
 file {
-	name="/home/epics/devel/areaDetector-3-5/ADCore/ADApp/op/adl/NDStats.adl"
-	version=030109
+	name="/home/epics/devel/areaDetector/ADCore/ADApp/op/adl/NDStats.adl"
+	version=030117
 }
 display {
 	object {
@@ -248,129 +248,11 @@ rectangle {
 		x=755
 		y=40
 		width=360
-		height=200
+		height=235
 	}
 	"basic attribute" {
 		clr=14
 		fill="outline"
-	}
-}
-text {
-	object {
-		x=860
-		y=143
-		width=80
-		height=20
-	}
-	"basic attribute" {
-		clr=14
-	}
-	textix="Cursor X"
-	align="horiz. right"
-}
-valuator {
-	object {
-		x=949
-		y=143
-		width=160
-		height=20
-	}
-	control {
-		chan="$(P)$(R)CursorX"
-		clr=54
-		bclr=51
-	}
-	dPrecision=1.000000
-	limits {
-	}
-}
-"text entry" {
-	object {
-		x=949
-		y=121
-		width=60
-		height=19
-	}
-	control {
-		chan="$(P)$(R)CursorX"
-		clr=14
-		bclr=51
-	}
-	limits {
-	}
-}
-"text update" {
-	object {
-		x=1014
-		y=121
-		width=90
-		height=18
-	}
-	monitor {
-		chan="$(P)$(R)CursorX_RBV"
-		clr=54
-		bclr=4
-	}
-	limits {
-	}
-}
-text {
-	object {
-		x=860
-		y=188
-		width=80
-		height=20
-	}
-	"basic attribute" {
-		clr=14
-	}
-	textix="Cursor Y"
-	align="horiz. right"
-}
-valuator {
-	object {
-		x=949
-		y=188
-		width=160
-		height=20
-	}
-	control {
-		chan="$(P)$(R)CursorY"
-		clr=54
-		bclr=51
-	}
-	dPrecision=1.000000
-	limits {
-	}
-}
-"text entry" {
-	object {
-		x=949
-		y=166
-		width=60
-		height=19
-	}
-	control {
-		chan="$(P)$(R)CursorY"
-		clr=14
-		bclr=51
-	}
-	limits {
-	}
-}
-"text update" {
-	object {
-		x=1014
-		y=166
-		width=90
-		height=18
-	}
-	monitor {
-		chan="$(P)$(R)CursorY_RBV"
-		clr=54
-		bclr=4
-	}
-	limits {
 	}
 }
 menu {
@@ -416,62 +298,6 @@ text {
 	textix="Compute profiles"
 	align="horiz. right"
 }
-text {
-	object {
-		x=799
-		y=96
-		width=60
-		height=20
-	}
-	"basic attribute" {
-		clr=14
-	}
-	textix="Size X"
-	align="horiz. right"
-}
-"text update" {
-	object {
-		x=863
-		y=97
-		width=90
-		height=18
-	}
-	monitor {
-		chan="$(P)$(R)ProfileSizeX_RBV"
-		clr=54
-		bclr=4
-	}
-	limits {
-	}
-}
-"text update" {
-	object {
-		x=1015
-		y=97
-		width=90
-		height=18
-	}
-	monitor {
-		chan="$(P)$(R)ProfileSizeY_RBV"
-		clr=54
-		bclr=4
-	}
-	limits {
-	}
-}
-text {
-	object {
-		x=999
-		y=96
-		width=10
-		height=20
-	}
-	"basic attribute" {
-		clr=14
-	}
-	textix="Y"
-	align="horiz. right"
-}
 rectangle {
 	object {
 		x=880
@@ -495,69 +321,6 @@ text {
 	}
 	textix="Profiles"
 	align="horiz. centered"
-}
-"related display" {
-	object {
-		x=951
-		y=213
-		width=60
-		height=20
-	}
-	display[0] {
-		label="Average X"
-		name="NDPlot.adl"
-		args="P=$(P),R=$(R),DATA=ProfileAverageX_RBV,TITLE=AverageX,XLABEL=Pixel,YLABEL=Counts"
-	}
-	display[1] {
-		label="Average Y"
-		name="NDPlot.adl"
-		args="P=$(P),R=$(R),DATA=ProfileAverageY_RBV,TITLE=AverageY,XLABEL=Pixel,YLABEL=Counts"
-	}
-	display[2] {
-		label="Threshold X"
-		name="NDPlot.adl"
-		args="P=$(P),R=$(R),DATA=ProfileThresholdX_RBV,TITLE=ThresholdX,XLABEL=Pixel,YLABEL=Counts"
-	}
-	display[3] {
-		label="Threshold Y"
-		name="NDPlot.adl"
-		args="P=$(P),R=$(R),DATA=ProfileThresholdY_RBV,TITLE=ThresholdY,XLABEL=Pixel,YLABEL=Counts"
-	}
-	display[4] {
-		label="Centroid X"
-		name="NDPlot.adl"
-		args="P=$(P),R=$(R),DATA=ProfileCentroidX_RBV,TITLE=CentroidX,XLABEL=Pixel,YLABEL=Counts"
-	}
-	display[5] {
-		label="Centroid Y"
-		name="NDPlot.adl"
-		args="P=$(P),R=$(R),DATA=ProfileCentroidY_RBV,TITLE=CentroidY,XLABEL=Pixel,YLABEL=Counts"
-	}
-	display[6] {
-		label="Cursor X"
-		name="NDPlot.adl"
-		args="P=$(P),R=$(R),DATA=ProfileCursorX_RBV,TITLE=CursorX,XLABEL=Pixel,YLABEL=Counts"
-	}
-	display[7] {
-		label="Cursor Y"
-		name="NDPlot.adl"
-		args="P=$(P),R=$(R),DATA=ProfileCursorY_RBV,TITLE=CursorY,XLABEL=Pixel,YLABEL=Counts"
-	}
-	clr=14
-	bclr=51
-}
-text {
-	object {
-		x=900
-		y=213
-		width=40
-		height=20
-	}
-	"basic attribute" {
-		clr=14
-	}
-	textix="Plot"
-	align="horiz. right"
 }
 text {
 	object {
@@ -1044,214 +807,6 @@ text {
 	limits {
 	}
 }
-rectangle {
-	object {
-		x=755
-		y=245
-		width=360
-		height=230
-	}
-	"basic attribute" {
-		clr=14
-		fill="outline"
-	}
-}
-rectangle {
-	object {
-		x=882
-		y=247
-		width=107
-		height=21
-	}
-	"basic attribute" {
-		clr=2
-	}
-}
-text {
-	object {
-		x=890
-		y=247
-		width=90
-		height=20
-	}
-	"basic attribute" {
-		clr=54
-	}
-	textix="Histogram"
-	align="horiz. centered"
-}
-menu {
-	object {
-		x=951
-		y=275
-		width=60
-		height=18
-	}
-	control {
-		chan="$(P)$(R)ComputeHistogram"
-		clr=14
-		bclr=51
-	}
-}
-text {
-	object {
-		x=760
-		y=274
-		width=180
-		height=20
-	}
-	"basic attribute" {
-		clr=14
-	}
-	textix="Compute histogram?"
-	align="horiz. right"
-}
-"text entry" {
-	object {
-		x=951
-		y=299
-		width=60
-		height=20
-	}
-	control {
-		chan="$(P)$(R)HistSize"
-		clr=14
-		bclr=51
-	}
-	limits {
-	}
-}
-text {
-	object {
-		x=900
-		y=299
-		width=40
-		height=20
-	}
-	"basic attribute" {
-		clr=14
-	}
-	textix="Size"
-	align="horiz. right"
-}
-"text entry" {
-	object {
-		x=951
-		y=324
-		width=60
-		height=20
-	}
-	control {
-		chan="$(P)$(R)HistMin"
-		clr=14
-		bclr=51
-	}
-	limits {
-	}
-}
-text {
-	object {
-		x=870
-		y=324
-		width=70
-		height=20
-	}
-	"basic attribute" {
-		clr=14
-	}
-	textix="Minimum"
-	align="horiz. right"
-}
-"text entry" {
-	object {
-		x=951
-		y=349
-		width=60
-		height=20
-	}
-	control {
-		chan="$(P)$(R)HistMax"
-		clr=14
-		bclr=51
-	}
-	limits {
-	}
-}
-text {
-	object {
-		x=870
-		y=349
-		width=70
-		height=20
-	}
-	"basic attribute" {
-		clr=14
-	}
-	textix="Maximum"
-	align="horiz. right"
-}
-"text update" {
-	object {
-		x=1018
-		y=275
-		width=90
-		height=18
-	}
-	monitor {
-		chan="$(P)$(R)ComputeHistogram_RBV"
-		clr=54
-		bclr=12
-	}
-	clrmod="alarm"
-	format="string"
-	limits {
-	}
-}
-"text update" {
-	object {
-		x=1018
-		y=300
-		width=90
-		height=18
-	}
-	monitor {
-		chan="$(P)$(R)HistSize_RBV"
-		clr=54
-		bclr=4
-	}
-	limits {
-	}
-}
-"text update" {
-	object {
-		x=1018
-		y=325
-		width=90
-		height=18
-	}
-	monitor {
-		chan="$(P)$(R)HistMin_RBV"
-		clr=54
-		bclr=4
-	}
-	limits {
-	}
-}
-"text update" {
-	object {
-		x=1018
-		y=350
-		width=90
-		height=18
-	}
-	monitor {
-		chan="$(P)$(R)HistMax_RBV"
-		clr=54
-		bclr=4
-	}
-	limits {
-	}
-}
 text {
 	object {
 		x=395
@@ -1676,118 +1231,6 @@ text {
 	textix="Orientation"
 	align="horiz. right"
 }
-"text update" {
-	object {
-		x=951
-		y=425
-		width=61
-		height=18
-	}
-	monitor {
-		chan="$(P)$(R)HistEntropy_RBV"
-		clr=54
-		bclr=4
-	}
-	limits {
-	}
-}
-text {
-	object {
-		x=870
-		y=424
-		width=70
-		height=20
-	}
-	"basic attribute" {
-		clr=14
-	}
-	textix="Entropy"
-	align="horiz. right"
-}
-"text update" {
-	object {
-		x=951
-		y=400
-		width=61
-		height=18
-	}
-	monitor {
-		chan="$(P)$(R)HistAbove_RBV"
-		clr=54
-		bclr=4
-	}
-	limits {
-	}
-}
-text {
-	object {
-		x=790
-		y=399
-		width=150
-		height=20
-	}
-	"basic attribute" {
-		clr=14
-	}
-	textix="# above maximum"
-	align="horiz. right"
-}
-"text update" {
-	object {
-		x=951
-		y=375
-		width=61
-		height=18
-	}
-	monitor {
-		chan="$(P)$(R)HistBelow_RBV"
-		clr=54
-		bclr=4
-	}
-	limits {
-	}
-}
-text {
-	object {
-		x=790
-		y=374
-		width=150
-		height=20
-	}
-	"basic attribute" {
-		clr=14
-	}
-	textix="# below minimum"
-	align="horiz. right"
-}
-"related display" {
-	object {
-		x=951
-		y=449
-		width=60
-		height=20
-	}
-	display[0] {
-		label="Histogram plot"
-		name="NDPlotXY.adl"
-		args="P=$(P),R=$(R),XDATA=HistogramX_RBV,YDATA=Histogram_RBV,TITLE=Histogram,XLABEL=Intensity,YLABEL=Counts"
-	}
-	clr=14
-	bclr=51
-}
-text {
-	object {
-		x=900
-		y=449
-		width=40
-		height=20
-	}
-	"basic attribute" {
-		clr=14
-	}
-	textix="Plot"
-	align="horiz. right"
-}
 composite {
 	object {
 		x=390
@@ -1901,10 +1344,412 @@ composite {
 		}
 	}
 }
+text {
+	object {
+		x=799
+		y=96
+		width=60
+		height=20
+	}
+	"basic attribute" {
+		clr=14
+	}
+	textix="Size X"
+	align="horiz. right"
+}
+"text update" {
+	object {
+		x=864
+		y=97
+		width=90
+		height=18
+	}
+	monitor {
+		chan="$(P)$(R)ProfileSizeX_RBV"
+		clr=54
+		bclr=4
+	}
+	limits {
+	}
+}
+"text update" {
+	object {
+		x=1014
+		y=97
+		width=90
+		height=18
+	}
+	monitor {
+		chan="$(P)$(R)ProfileSizeY_RBV"
+		clr=54
+		bclr=4
+	}
+	limits {
+	}
+}
+text {
+	object {
+		x=999
+		y=96
+		width=10
+		height=20
+	}
+	"basic attribute" {
+		clr=14
+	}
+	textix="Y"
+	align="horiz. right"
+}
+text {
+	object {
+		x=789
+		y=124
+		width=70
+		height=20
+	}
+	"basic attribute" {
+		clr=14
+	}
+	textix="Scale X"
+	align="horiz. right"
+}
+text {
+	object {
+		x=999
+		y=124
+		width=10
+		height=20
+	}
+	"basic attribute" {
+		clr=14
+	}
+	textix="Y"
+	align="horiz. right"
+}
+rectangle {
+	object {
+		x=755
+		y=280
+		width=360
+		height=230
+	}
+	"basic attribute" {
+		clr=14
+		fill="outline"
+	}
+}
+rectangle {
+	object {
+		x=882
+		y=282
+		width=107
+		height=21
+	}
+	"basic attribute" {
+		clr=2
+	}
+}
+text {
+	object {
+		x=890
+		y=282
+		width=90
+		height=20
+	}
+	"basic attribute" {
+		clr=54
+	}
+	textix="Histogram"
+	align="horiz. centered"
+}
+menu {
+	object {
+		x=951
+		y=310
+		width=60
+		height=18
+	}
+	control {
+		chan="$(P)$(R)ComputeHistogram"
+		clr=14
+		bclr=51
+	}
+}
+text {
+	object {
+		x=760
+		y=309
+		width=180
+		height=20
+	}
+	"basic attribute" {
+		clr=14
+	}
+	textix="Compute histogram?"
+	align="horiz. right"
+}
+"text entry" {
+	object {
+		x=951
+		y=334
+		width=60
+		height=20
+	}
+	control {
+		chan="$(P)$(R)HistSize"
+		clr=14
+		bclr=51
+	}
+	limits {
+	}
+}
+text {
+	object {
+		x=900
+		y=334
+		width=40
+		height=20
+	}
+	"basic attribute" {
+		clr=14
+	}
+	textix="Size"
+	align="horiz. right"
+}
+"text entry" {
+	object {
+		x=951
+		y=359
+		width=60
+		height=20
+	}
+	control {
+		chan="$(P)$(R)HistMin"
+		clr=14
+		bclr=51
+	}
+	limits {
+	}
+}
+text {
+	object {
+		x=870
+		y=359
+		width=70
+		height=20
+	}
+	"basic attribute" {
+		clr=14
+	}
+	textix="Minimum"
+	align="horiz. right"
+}
+"text entry" {
+	object {
+		x=951
+		y=384
+		width=60
+		height=20
+	}
+	control {
+		chan="$(P)$(R)HistMax"
+		clr=14
+		bclr=51
+	}
+	limits {
+	}
+}
+text {
+	object {
+		x=870
+		y=384
+		width=70
+		height=20
+	}
+	"basic attribute" {
+		clr=14
+	}
+	textix="Maximum"
+	align="horiz. right"
+}
+"text update" {
+	object {
+		x=1018
+		y=310
+		width=90
+		height=18
+	}
+	monitor {
+		chan="$(P)$(R)ComputeHistogram_RBV"
+		clr=54
+		bclr=12
+	}
+	clrmod="alarm"
+	format="string"
+	limits {
+	}
+}
+"text update" {
+	object {
+		x=1018
+		y=335
+		width=90
+		height=18
+	}
+	monitor {
+		chan="$(P)$(R)HistSize_RBV"
+		clr=54
+		bclr=4
+	}
+	limits {
+	}
+}
+"text update" {
+	object {
+		x=1018
+		y=360
+		width=90
+		height=18
+	}
+	monitor {
+		chan="$(P)$(R)HistMin_RBV"
+		clr=54
+		bclr=4
+	}
+	limits {
+	}
+}
+"text update" {
+	object {
+		x=1018
+		y=385
+		width=90
+		height=18
+	}
+	monitor {
+		chan="$(P)$(R)HistMax_RBV"
+		clr=54
+		bclr=4
+	}
+	limits {
+	}
+}
+"text update" {
+	object {
+		x=951
+		y=460
+		width=61
+		height=18
+	}
+	monitor {
+		chan="$(P)$(R)HistEntropy_RBV"
+		clr=54
+		bclr=4
+	}
+	limits {
+	}
+}
+text {
+	object {
+		x=870
+		y=459
+		width=70
+		height=20
+	}
+	"basic attribute" {
+		clr=14
+	}
+	textix="Entropy"
+	align="horiz. right"
+}
+"text update" {
+	object {
+		x=951
+		y=435
+		width=61
+		height=18
+	}
+	monitor {
+		chan="$(P)$(R)HistAbove_RBV"
+		clr=54
+		bclr=4
+	}
+	limits {
+	}
+}
+text {
+	object {
+		x=790
+		y=434
+		width=150
+		height=20
+	}
+	"basic attribute" {
+		clr=14
+	}
+	textix="# above maximum"
+	align="horiz. right"
+}
+"text update" {
+	object {
+		x=951
+		y=410
+		width=61
+		height=18
+	}
+	monitor {
+		chan="$(P)$(R)HistBelow_RBV"
+		clr=54
+		bclr=4
+	}
+	limits {
+	}
+}
+text {
+	object {
+		x=790
+		y=409
+		width=150
+		height=20
+	}
+	"basic attribute" {
+		clr=14
+	}
+	textix="# below minimum"
+	align="horiz. right"
+}
+"related display" {
+	object {
+		x=951
+		y=484
+		width=60
+		height=20
+	}
+	display[0] {
+		label="Histogram plot"
+		name="NDPlotXY.adl"
+		args="P=$(P),R=$(R),XDATA=HistogramX_RBV,YDATA=Histogram_RBV,TITLE=Histogram,XLABEL=Intensity,YLABEL=Counts"
+	}
+	clr=14
+	bclr=51
+}
+text {
+	object {
+		x=900
+		y=484
+		width=40
+		height=20
+	}
+	"basic attribute" {
+		clr=14
+	}
+	textix="Plot"
+	align="horiz. right"
+}
 rectangle {
 	object {
 		x=875
-		y=485
+		y=520
 		width=120
 		height=21
 	}
@@ -1915,7 +1760,7 @@ rectangle {
 rectangle {
 	object {
 		x=755
-		y=480
+		y=515
 		width=360
 		height=155
 	}
@@ -1927,7 +1772,7 @@ rectangle {
 text {
 	object {
 		x=880
-		y=485
+		y=520
 		width=110
 		height=20
 	}
@@ -1940,7 +1785,7 @@ text {
 text {
 	object {
 		x=816
-		y=562
+		y=597
 		width=130
 		height=20
 	}
@@ -1953,7 +1798,7 @@ text {
 "text update" {
 	object {
 		x=951
-		y=563
+		y=598
 		width=90
 		height=18
 	}
@@ -1968,7 +1813,7 @@ text {
 menu {
 	object {
 		x=931
-		y=587
+		y=622
 		width=100
 		height=20
 	}
@@ -1981,7 +1826,7 @@ menu {
 "message button" {
 	object {
 		x=1036
-		y=587
+		y=622
 		width=70
 		height=20
 	}
@@ -1996,7 +1841,7 @@ menu {
 text {
 	object {
 		x=836
-		y=587
+		y=622
 		width=90
 		height=20
 	}
@@ -2009,7 +1854,7 @@ text {
 "text entry" {
 	object {
 		x=951
-		y=538
+		y=573
 		width=60
 		height=19
 	}
@@ -2024,7 +1869,7 @@ text {
 text {
 	object {
 		x=786
-		y=537
+		y=572
 		width=160
 		height=20
 	}
@@ -2037,7 +1882,7 @@ text {
 "message button" {
 	object {
 		x=856
-		y=512
+		y=547
 		width=90
 		height=20
 	}
@@ -2052,7 +1897,7 @@ text {
 "message button" {
 	object {
 		x=951
-		y=512
+		y=547
 		width=60
 		height=20
 	}
@@ -2067,7 +1912,7 @@ text {
 "text update" {
 	object {
 		x=1016
-		y=513
+		y=548
 		width=90
 		height=18
 	}
@@ -2084,7 +1929,7 @@ text {
 text {
 	object {
 		x=781
-		y=512
+		y=547
 		width=70
 		height=20
 	}
@@ -2096,7 +1941,7 @@ text {
 "related display" {
 	object {
 		x=1036
-		y=612
+		y=647
 		width=70
 		height=20
 	}
@@ -2112,7 +1957,7 @@ text {
 text {
 	object {
 		x=816
-		y=611
+		y=646
 		width=110
 		height=20
 	}
@@ -2124,7 +1969,7 @@ text {
 menu {
 	object {
 		x=931
-		y=611
+		y=646
 		width=100
 		height=20
 	}
@@ -2132,5 +1977,216 @@ menu {
 		chan="$(P)$(R)TS:TSAcquireMode"
 		clr=14
 		bclr=51
+	}
+}
+text {
+	object {
+		x=860
+		y=178
+		width=80
+		height=20
+	}
+	"basic attribute" {
+		clr=14
+	}
+	textix="Cursor X"
+	align="horiz. right"
+}
+valuator {
+	object {
+		x=949
+		y=178
+		width=160
+		height=20
+	}
+	control {
+		chan="$(P)$(R)CursorX"
+		clr=54
+		bclr=51
+	}
+	dPrecision=1.000000
+	limits {
+	}
+}
+"text entry" {
+	object {
+		x=949
+		y=156
+		width=60
+		height=19
+	}
+	control {
+		chan="$(P)$(R)CursorX"
+		clr=14
+		bclr=51
+	}
+	limits {
+	}
+}
+"text update" {
+	object {
+		x=1014
+		y=156
+		width=90
+		height=18
+	}
+	monitor {
+		chan="$(P)$(R)CursorX_RBV"
+		clr=54
+		bclr=4
+	}
+	limits {
+	}
+}
+text {
+	object {
+		x=860
+		y=223
+		width=80
+		height=20
+	}
+	"basic attribute" {
+		clr=14
+	}
+	textix="Cursor Y"
+	align="horiz. right"
+}
+valuator {
+	object {
+		x=949
+		y=223
+		width=160
+		height=20
+	}
+	control {
+		chan="$(P)$(R)CursorY"
+		clr=54
+		bclr=51
+	}
+	dPrecision=1.000000
+	limits {
+	}
+}
+"text entry" {
+	object {
+		x=949
+		y=201
+		width=60
+		height=19
+	}
+	control {
+		chan="$(P)$(R)CursorY"
+		clr=14
+		bclr=51
+	}
+	limits {
+	}
+}
+"text update" {
+	object {
+		x=1014
+		y=201
+		width=90
+		height=18
+	}
+	monitor {
+		chan="$(P)$(R)CursorY_RBV"
+		clr=54
+		bclr=4
+	}
+	limits {
+	}
+}
+"related display" {
+	object {
+		x=951
+		y=248
+		width=60
+		height=20
+	}
+	display[0] {
+		label="Average X"
+		name="NDPlotXY.adl"
+		args="P=$(P),R=$(R),XDATA=ProfileAxisX_RBV,YDATA=ProfileAverageX_RBV,TITLE=AverageX,XLABEL=Pixel,YLABEL=Counts"
+	}
+	display[1] {
+		label="Average Y"
+		name="NDPlotXY.adl"
+		args="P=$(P),R=$(R),XDATA=ProfileAxisY_RBV,YDATA=ProfileAverageY_RBV,TITLE=AverageY,XLABEL=Pixel,YLABEL=Counts"
+	}
+	display[2] {
+		label="Threshold X"
+		name="NDPlotXY.adl"
+		args="P=$(P),R=$(R),XDATA=ProfileAxisX_RBV,YDATA=ProfileThresholdX_RBV,TITLE=ThresholdX,XLABEL=Pixel,YLABEL=Counts"
+	}
+	display[3] {
+		label="Threshold Y"
+		name="NDPlotXY.adl"
+		args="P=$(P),R=$(R),XDATA=ProfileAxisY_RBV,YDATA=ProfileThresholdY_RBV,TITLE=ThresholdY,XLABEL=Pixel,YLABEL=Counts"
+	}
+	display[4] {
+		label="Centroid X"
+		name="NDPlotXY.adl"
+		args="P=$(P),R=$(R),XDATA=ProfileAxisX_RBV,YDATA=ProfileCentroidX_RBV,TITLE=CentroidX,XLABEL=Pixel,YLABEL=Counts"
+	}
+	display[5] {
+		label="Centroid Y"
+		name="NDPlotXY.adl"
+		args="P=$(P),R=$(R),XDATA=ProfileAxisY_RBV,YDATA=ProfileCentroidY_RBV,TITLE=CentroidY,XLABEL=Pixel,YLABEL=Counts"
+	}
+	display[6] {
+		label="Cursor X"
+		name="NDPlotXY.adl"
+		args="P=$(P),R=$(R),XDATA=ProfileAxisX_RBV,YDATA=ProfileCursorX_RBV,TITLE=CursorX,XLABEL=Pixel,YLABEL=Counts"
+	}
+	display[7] {
+		label="Cursor Y"
+		name="NDPlotXY.adl"
+		args="P=$(P),R=$(R),XDATA=ProfileAxisY_RBV,YDATA=ProfileCursorY_RBV,TITLE=CursorY,XLABEL=Pixel,YLABEL=Counts"
+	}
+	clr=14
+	bclr=51
+}
+text {
+	object {
+		x=900
+		y=248
+		width=40
+		height=20
+	}
+	"basic attribute" {
+		clr=14
+	}
+	textix="Plot"
+	align="horiz. right"
+}
+"text entry" {
+	object {
+		x=864
+		y=124
+		width=80
+		height=20
+	}
+	control {
+		chan="$(P)$(R)ProfileScaleX"
+		clr=54
+		bclr=51
+	}
+	limits {
+	}
+}
+"text entry" {
+	object {
+		x=1014
+		y=124
+		width=80
+		height=20
+	}
+	control {
+		chan="$(P)$(R)ProfileScaleY"
+		clr=54
+		bclr=51
+	}
+	limits {
 	}
 }

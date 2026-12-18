@@ -133,6 +133,10 @@ typedef struct NDStats {
 #define NDPluginStatsProfileCentroidYString   "PROFILE_CENTROID_Y"  /* (asynFloat64Array, r/o) Y centroid profile array */
 #define NDPluginStatsProfileCursorXString     "PROFILE_CURSOR_X"    /* (asynFloat64Array, r/o) X cursor profile array */
 #define NDPluginStatsProfileCursorYString     "PROFILE_CURSOR_Y"    /* (asynFloat64Array, r/o) Y cursor profile array */
+#define NDPluginStatsProfileAxisXString       "PROFILE_AXIS_X"      /* (asynFloat64Array, r/o) X axis profile array */
+#define NDPluginStatsProfileAxisYString       "PROFILE_AXIS_Y"      /* (asynFloat64Array, r/o) Y axis profile array */
+#define NDPluginStatsProfileScaleXString      "PROFILE_SCALE_X"     /* (asynFloat64,      r/o) X axis scale factor */
+#define NDPluginStatsProfileScaleYString      "PROFILE_SCALE_Y"     /* (asynFloat64,      r/o) Y axis scale factor */
 
 /* Histogram */
 #define NDPluginStatsComputeHistogramString   "COMPUTE_HISTOGRAM"   /* (asynInt32,        r/w) Compute histogram? */
@@ -171,6 +175,7 @@ public:
     asynStatus doComputeCentroid(NDArray *pArray, NDStats_t *pStats);
     template <typename epicsType> asynStatus doComputeProfilesT(NDArray *pArray, NDStats_t *pStats);
     asynStatus doComputeProfiles(NDArray *pArray, NDStats_t *pStats);
+    asynStatus computeProfileAxes(NDArray *pArray);
     template <typename epicsType> asynStatus doComputeHistogramT(NDArray *pArray, NDStats_t *pStats);
     asynStatus doComputeHistogram(NDArray *pArray, NDStats_t *pStats);
 
@@ -221,6 +226,10 @@ protected:
     int NDPluginStatsProfileCentroidY;
     int NDPluginStatsProfileCursorX;
     int NDPluginStatsProfileCursorY;
+    int NDPluginStatsProfileAxisX;
+    int NDPluginStatsProfileAxisY;
+    int NDPluginStatsProfileScaleX;
+    int NDPluginStatsProfileScaleY;
 
     /* Histogram */
     int NDPluginStatsComputeHistogram;

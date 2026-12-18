@@ -23,6 +23,10 @@ Overview
       position.
    -  The profiles in the X and Y directions at a user-defined X and Y
       cursor position.
+      
+   The X and Y axes arrays for these profiles are also calculated,
+   using X and Y scale factors that can convert the pixel indices
+   into engineering units.
 
 #. A histogram of the values (e.g. number of pixels versus intensity per
    pixel).
@@ -450,6 +454,34 @@ are just a single name, for example ``NDPluginStatsComputeStatistics``.
     - PROFILE_CURSOR_Y
     - $(P)$(R)ProfileCursorY_RBV
     - waveform
+  * - NDPluginStats |br| ProfileAxisX
+    - asynFloat64Array
+    - r/o
+    - X axis array, which is pixel index * ProfileScaleX
+    - PROFILE_AXIS_X
+    - $(P)$(R)ProfileAxisX_RBV
+    - waveform
+  * - NDPluginStats |br| ProfileAxisY
+    - asynFloat64Array
+    - r/o
+    - X axis array, which is pixel index * ProfileScaleY
+    - PROFILE_AXIS_Y
+    - $(P)$(R)ProfileAxisY_RBV
+    - waveform
+  * - NDPluginStats |br| ProfileScaleX
+    - asynFloat64
+    - r/w
+    - Pixel scale size in X direction.
+    - PROFILE_SCALE_X
+    - $(P)$(R)ProfileScaleX, $(P)$(R)ProfileScaleX_RBV
+    - ao, ai
+  * - NDPluginStats |br| ProfileScaleY
+    - asynFloat64
+    - r/w
+    - Pixel scale size in Y direction.
+    - PROFILE_SCALE_Y
+    - $(P)$(R)ProfileScaleY, $(P)$(R)ProfileScaleY_RBV
+    - ao, ai
   * -
     -
     - **Array histogram**
