@@ -98,6 +98,7 @@
         <description>Time series</description>
         <file>NDFFTTimeSeriesPlot.opi</file>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>FFT abs. value</description>
@@ -106,6 +107,7 @@
           <S>FFTAbsValue</S>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>FFT real</description>
@@ -114,6 +116,7 @@
           <S>FFTReal</S>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>FFT Imaginary</description>
@@ -122,15 +125,18 @@
           <S>FFTImaginary</S>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>Combined</description>
         <file>NDFFTPlotAll.opi</file>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <file>l</file>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
     </actions>
     <text>Plots</text>
@@ -289,6 +295,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #73</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(R)FFTResetAverage</pv_name>
+        <value>1</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(R)FFTResetAverage</pv_name>
     <text>Reset average</text>
     <x>200</x>

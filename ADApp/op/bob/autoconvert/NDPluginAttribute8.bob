@@ -657,6 +657,7 @@
           <RN>$(R)$(A1)TSArrayValue</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
     </actions>
     <text></text>
@@ -680,6 +681,7 @@
           <RN>$(R)$(A2)TSArrayValue</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
     </actions>
     <text></text>
@@ -703,6 +705,7 @@
           <RN>$(R)$(A3)TSArrayValue</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
     </actions>
     <text></text>
@@ -726,6 +729,7 @@
           <RN>$(R)$(A4)TSArrayValue</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
     </actions>
     <text></text>
@@ -749,6 +753,7 @@
           <RN>$(R)$(A5)TSArrayValue</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
     </actions>
     <text></text>
@@ -772,6 +777,7 @@
           <RN>$(R)$(A6)TSArrayValue</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
     </actions>
     <text></text>
@@ -795,6 +801,7 @@
           <RN>$(R)$(A7)TSArrayValue</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
     </actions>
     <text></text>
@@ -818,6 +825,7 @@
           <RN>$(R)$(A8)TSArrayValue</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
     </actions>
     <text></text>
@@ -1217,6 +1225,13 @@
     </widget>
     <widget type="action_button" version="3.0.0">
       <name>message button #228</name>
+      <actions>
+        <action type="write_pv">
+          <description>Write</description>
+          <pv_name>$(P)$(R)TS:TSRead.PROC</pv_name>
+          <value>1</value>
+        </action>
+      </actions>
       <pv_name>$(P)$(R)TS:TSRead.PROC</pv_name>
       <text>Read</text>
       <x>281</x>
@@ -1273,6 +1288,13 @@
     </widget>
     <widget type="action_button" version="3.0.0">
       <name>message button #241</name>
+      <actions>
+        <action type="write_pv">
+          <description>Write</description>
+          <pv_name>$(P)$(R)TS:TSAcquire</pv_name>
+          <value>1</value>
+        </action>
+      </actions>
       <pv_name>$(P)$(R)TS:TSAcquire</pv_name>
       <text>Erase/Start</text>
       <x>101</x>
@@ -1286,6 +1308,13 @@
     </widget>
     <widget type="action_button" version="3.0.0">
       <name>message button #244</name>
+      <actions>
+        <action type="write_pv">
+          <description>Write</description>
+          <pv_name>$(P)$(R)TS:TSAcquire</pv_name>
+          <value>0</value>
+        </action>
+      </actions>
       <pv_name>$(P)$(R)TS:TSAcquire</pv_name>
       <text>Stop</text>
       <x>196</x>
@@ -1341,6 +1370,7 @@
             <R>$(R)TS:</R>
           </macros>
           <target>tab</target>
+          <inherit_parent_macros>true</inherit_parent_macros>
         </action>
       </actions>
       <text>More</text>
@@ -1388,6 +1418,13 @@
     <transparent>true</transparent>
     <widget type="action_button" version="3.0.0">
       <name>message button #266</name>
+      <actions>
+        <action type="write_pv">
+          <description>Write</description>
+          <pv_name>$(P)$(R)Reset</pv_name>
+          <value>1</value>
+        </action>
+      </actions>
       <pv_name>$(P)$(R)Reset</pv_name>
       <text>Reset</text>
       <x>55</x>

@@ -151,6 +151,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #27</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(RTS)TSAcquire</pv_name>
+        <value>1</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(RTS)TSAcquire</pv_name>
     <text>Erase/Start</text>
     <x>101</x>
@@ -164,6 +171,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #30</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(RTS)TSAcquire</pv_name>
+        <value>0</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(RTS)TSAcquire</pv_name>
     <text>Stop</text>
     <x>191</x>
@@ -283,6 +297,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #57</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(RTS)TSRead</pv_name>
+        <value>1</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(RTS)TSRead</pv_name>
     <text>Read</text>
     <x>190</x>
@@ -426,11 +447,13 @@
           <R>$(RTS)</R>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>FFT plugin</description>
         <file>NDFFT.opi</file>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
     </actions>
     <text>More</text>

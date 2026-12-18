@@ -79,6 +79,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #20</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(R)TSAcquire</pv_name>
+        <value>1</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(R)TSAcquire</pv_name>
     <text>Erase/Start</text>
     <x>483</x>
@@ -92,6 +99,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #23</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(R)TSAcquire</pv_name>
+        <value>0</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(R)TSAcquire</pv_name>
     <text>Stop</text>
     <x>573</x>
@@ -363,6 +377,7 @@
           <RN>$(R1)</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>$(T2)</description>
@@ -371,6 +386,7 @@
           <RN>$(R2)</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>$(T3)</description>
@@ -379,6 +395,7 @@
           <RN>$(R3)</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>$(T4)</description>
@@ -387,6 +404,7 @@
           <RN>$(R4)</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>$(T5)</description>
@@ -395,6 +413,7 @@
           <RN>$(R5)</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>$(T6)</description>
@@ -403,6 +422,7 @@
           <RN>$(R6)</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>$(T7)</description>
@@ -411,6 +431,7 @@
           <RN>$(R7)</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>$(T8)</description>
@@ -419,6 +440,7 @@
           <RN>$(R8)</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>$(T9)</description>
@@ -427,6 +449,7 @@
           <RN>$(R9)</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>$(T10)</description>
@@ -435,6 +458,7 @@
           <RN>$(R10)</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>$(T11)</description>
@@ -443,6 +467,7 @@
           <RN>$(R11)</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>$(T12)</description>
@@ -451,6 +476,7 @@
           <RN>$(R12)</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>$(T13)</description>
@@ -459,6 +485,7 @@
           <RN>$(R13)</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>$(T14)</description>
@@ -467,6 +494,7 @@
           <RN>$(R14)</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>$(T15)</description>
@@ -475,6 +503,7 @@
           <RN>$(R15)</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>$(T16)</description>
@@ -483,6 +512,7 @@
           <RN>$(R16)</RN>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
     </actions>
     <text>Plots</text>
@@ -542,6 +572,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #109</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(R)TSRead.PROC</pv_name>
+        <value>1</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(R)TSRead.PROC</pv_name>
     <text>Read</text>
     <x>630</x>

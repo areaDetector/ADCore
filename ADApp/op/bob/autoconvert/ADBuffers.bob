@@ -259,6 +259,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #56</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(R)EmptyFreeList</pv_name>
+        <value>1</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(R)EmptyFreeList</pv_name>
     <text>Empty</text>
     <x>215</x>
@@ -289,6 +296,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #63</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(R)PreAllocBuffers</pv_name>
+        <value>1</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(R)PreAllocBuffers</pv_name>
     <text>Allocate</text>
     <x>240</x>

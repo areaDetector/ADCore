@@ -916,6 +916,13 @@
     </widget>
     <widget type="action_button" version="3.0.0">
       <name>message button #112</name>
+      <actions>
+        <action type="write_pv">
+          <description>Write</description>
+          <pv_name>$(P)$(R)TS:TSRead.PROC</pv_name>
+          <value>1</value>
+        </action>
+      </actions>
       <pv_name>$(P)$(R)TS:TSRead.PROC</pv_name>
       <text>Read</text>
       <x>255</x>
@@ -972,6 +979,13 @@
     </widget>
     <widget type="action_button" version="3.0.0">
       <name>message button #125</name>
+      <actions>
+        <action type="write_pv">
+          <description>Write</description>
+          <pv_name>$(P)$(R)TS:TSAcquire</pv_name>
+          <value>1</value>
+        </action>
+      </actions>
       <pv_name>$(P)$(R)TS:TSAcquire</pv_name>
       <text>Erase/Start</text>
       <x>75</x>
@@ -984,6 +998,13 @@
     </widget>
     <widget type="action_button" version="3.0.0">
       <name>message button #128</name>
+      <actions>
+        <action type="write_pv">
+          <description>Write</description>
+          <pv_name>$(P)$(R)TS:TSAcquire</pv_name>
+          <value>2</value>
+        </action>
+      </actions>
       <pv_name>$(P)$(R)TS:TSAcquire</pv_name>
       <text>Stop</text>
       <x>170</x>
@@ -1036,6 +1057,7 @@
             <R>$(R)TS:</R>
           </macros>
           <target>tab</target>
+          <inherit_parent_macros>true</inherit_parent_macros>
         </action>
       </actions>
       <text>More</text>

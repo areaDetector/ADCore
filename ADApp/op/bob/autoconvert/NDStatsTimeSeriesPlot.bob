@@ -123,6 +123,13 @@
     </widget>
     <widget type="action_button" version="3.0.0">
       <name>message button #23</name>
+      <actions>
+        <action type="write_pv">
+          <description>Write</description>
+          <pv_name>$(P)$(R)TSAcquire</pv_name>
+          <value>0</value>
+        </action>
+      </actions>
       <pv_name>$(P)$(R)TSAcquire</pv_name>
       <text>Stop</text>
       <x>191</x>
@@ -136,6 +143,13 @@
     </widget>
     <widget type="action_button" version="3.0.0">
       <name>message button #26</name>
+      <actions>
+        <action type="write_pv">
+          <description>Write</description>
+          <pv_name>$(P)$(R)TSAcquire</pv_name>
+          <value>1</value>
+        </action>
+      </actions>
       <pv_name>$(P)$(R)TSAcquire</pv_name>
       <text>Erase/Start</text>
       <x>101</x>
@@ -186,6 +200,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #38</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(R)TSRead</pv_name>
+        <value>1</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(R)TSRead</pv_name>
     <text>Read</text>
     <x>190</x>
@@ -295,6 +316,7 @@
         <description>Time series plugin</description>
         <file>NDPluginTimeSeries.opi</file>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
     </actions>
     <text>More</text>

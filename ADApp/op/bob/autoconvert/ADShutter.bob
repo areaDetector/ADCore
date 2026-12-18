@@ -95,6 +95,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #24</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(R)ShutterControl</pv_name>
+        <value>1</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(R)ShutterControl</pv_name>
     <text>Open</text>
     <x>173</x>
@@ -108,6 +115,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #27</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(R)ShutterControl</pv_name>
+        <value>0</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(R)ShutterControl</pv_name>
     <text>Close</text>
     <x>240</x>
@@ -221,6 +235,7 @@
         <description>EPICS shutter setup</description>
         <file>ADEpicsShutter.opi</file>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
     </actions>
     <text></text>

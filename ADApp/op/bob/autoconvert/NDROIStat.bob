@@ -50,6 +50,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #14</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(R)ResetAll</pv_name>
+        <value>1</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(R)ResetAll</pv_name>
     <text>Reset All</text>
     <x>530</x>
@@ -158,6 +165,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #36</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(R)TSControl</pv_name>
+        <value>3</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(R)TSControl</pv_name>
     <text>Read</text>
     <x>681</x>
@@ -183,6 +197,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #42</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(R)TSControl</pv_name>
+        <value>0</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(R)TSControl</pv_name>
     <text>Erase/Start</text>
     <x>423</x>
@@ -196,6 +217,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #45</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(R)TSControl</pv_name>
+        <value>2</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(R)TSControl</pv_name>
     <text>Stop</text>
     <x>518</x>
@@ -209,6 +237,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #48</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(R)TSControl</pv_name>
+        <value>1</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(R)TSControl</pv_name>
     <text>Start</text>
     <x>583</x>
@@ -300,6 +335,7 @@
           <ROI>1:</ROI>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>ROI 1</description>
@@ -308,6 +344,7 @@
           <ROI>2:</ROI>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>ROI 2</description>
@@ -316,6 +353,7 @@
           <ROI>3:</ROI>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>ROI 3</description>
@@ -324,6 +362,7 @@
           <ROI>4:</ROI>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>ROI 4</description>
@@ -332,6 +371,7 @@
           <ROI>5:</ROI>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>ROI 5</description>
@@ -340,6 +380,7 @@
           <ROI>6:</ROI>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>ROI 6</description>
@@ -348,6 +389,7 @@
           <ROI>7:</ROI>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>ROI 7</description>
@@ -356,6 +398,7 @@
           <ROI>8:</ROI>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
     </actions>
     <text>Individual ROIs</text>
@@ -397,6 +440,7 @@
           <ROI8>8:</ROI8>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>ROIS 9-16</description>
@@ -412,6 +456,7 @@
           <ROI8>16:</ROI8>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>ROIS 17-24</description>
@@ -427,6 +472,7 @@
           <ROI8>24:</ROI8>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
       <action type="open_display">
         <description>ROIS 25-32</description>
@@ -442,6 +488,7 @@
           <ROI8>32:</ROI8>
         </macros>
         <target>tab</target>
+        <inherit_parent_macros>true</inherit_parent_macros>
       </action>
     </actions>
     <text>Combined ROIs</text>

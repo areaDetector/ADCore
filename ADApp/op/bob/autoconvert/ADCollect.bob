@@ -322,6 +322,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #68</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(R)Acquire</pv_name>
+        <value>1</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(R)Acquire</pv_name>
     <text>Start</text>
     <x>180</x>
@@ -335,6 +342,13 @@
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>message button #71</name>
+    <actions>
+      <action type="write_pv">
+        <description>Write</description>
+        <pv_name>$(P)$(R)Acquire</pv_name>
+        <value>0</value>
+      </action>
+    </actions>
     <pv_name>$(P)$(R)Acquire</pv_name>
     <text>Stop</text>
     <x>247</x>

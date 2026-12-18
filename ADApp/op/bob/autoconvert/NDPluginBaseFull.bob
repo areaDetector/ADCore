@@ -995,6 +995,13 @@
     </widget>
     <widget type="action_button" version="3.0.0">
       <name>message button #214</name>
+      <actions>
+        <action type="write_pv">
+          <description>Write</description>
+          <pv_name>$(P)$(R)DisorderedArrays</pv_name>
+          <value>0</value>
+        </action>
+      </actions>
       <pv_name>$(P)$(R)DisorderedArrays</pv_name>
       <text>Reset to 0</text>
       <x>160</x>
@@ -1034,6 +1041,7 @@
               <R>$(R)AsynIO</R>
             </macros>
             <target>tab</target>
+            <inherit_parent_macros>true</inherit_parent_macros>
           </action>
         </actions>
         <text></text>
@@ -1102,6 +1110,13 @@
     </widget>
     <widget type="action_button" version="3.0.0">
       <name>message button #239</name>
+      <actions>
+        <action type="write_pv">
+          <description>Write</description>
+          <pv_name>$(P)$(R)ProcessPlugin</pv_name>
+          <value>1</value>
+        </action>
+      </actions>
       <pv_name>$(P)$(R)ProcessPlugin</pv_name>
       <text>Process</text>
       <x>160</x>
@@ -1436,6 +1451,13 @@
     </widget>
     <widget type="action_button" version="3.0.0">
       <name>message button #318</name>
+      <actions>
+        <action type="write_pv">
+          <description>Write</description>
+          <pv_name>$(P)$(R)ArrayCounter</pv_name>
+          <value>0</value>
+        </action>
+      </actions>
       <pv_name>$(P)$(R)ArrayCounter</pv_name>
       <text>Reset to 0</text>
       <height>20</height>
@@ -1446,6 +1468,13 @@
     </widget>
     <widget type="action_button" version="3.0.0">
       <name>message button #321</name>
+      <actions>
+        <action type="write_pv">
+          <description>Write</description>
+          <pv_name>$(P)$(R)DroppedArrays</pv_name>
+          <value>0</value>
+        </action>
+      </actions>
       <pv_name>$(P)$(R)DroppedArrays</pv_name>
       <text>Reset to 0</text>
       <y>75</y>
@@ -1457,6 +1486,13 @@
     </widget>
     <widget type="action_button" version="3.0.0">
       <name>message button #324</name>
+      <actions>
+        <action type="write_pv">
+          <description>Write</description>
+          <pv_name>$(P)$(R)DroppedOutputArrays</pv_name>
+          <value>0</value>
+        </action>
+      </actions>
       <pv_name>$(P)$(R)DroppedOutputArrays</pv_name>
       <text>Reset to 0</text>
       <y>100</y>
@@ -1645,6 +1681,13 @@
     </widget>
     <widget type="action_button" version="3.0.0">
       <name>message button #359</name>
+      <actions>
+        <action type="write_pv">
+          <description>Write</description>
+          <pv_name>$(P)$(R)ClearQueue</pv_name>
+          <value>1</value>
+        </action>
+      </actions>
       <pv_name>$(P)$(R)ClearQueue</pv_name>
       <text>Clear</text>
       <y>150</y>
