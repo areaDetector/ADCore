@@ -51,6 +51,11 @@ ifeq ($(WITH_BOOST),YES)
   PROD_IOC_WIN32 += plugin-test
   plugin-test_SRCS += plugin-test.cpp
   plugin-test_SRCS += test_NDPluginCircularBuff.cpp
+  ifeq ($(findstring YES,$(WITH_PVA) $(WITH_PVXS)), YES)
+    ifeq ($(WITH_HDF5),YES)
+      plugin-test_SRCS += test_NDPluginInventory.cpp
+    endif
+  endif
   ifeq ($(WITH_HDF5),YES)
     plugin-test_SRCS += test_NDFileHDF5.cpp
     plugin-test_SRCS += test_NDFileHDF5AttributeDataset.cpp

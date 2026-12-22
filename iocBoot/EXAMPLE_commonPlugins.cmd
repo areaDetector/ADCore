@@ -173,6 +173,12 @@ save_restoreSet_status_prefix("$(PREFIX)")
 dbLoadRecords("$(AUTOSAVE)/db/save_restoreStatus.db", "P=$(PREFIX)")
 dbLoadRecords("$(AUTOSAVE)/db/configMenu.db", "P=$(PREFIX), CONFIG=ADAutoSave")
 
+# The plugin inventory is published as one PVA channel per device prefix P,
+# named $(P) + suffix (here $(PREFIX)Plugins_RBV), listing every plugin keyed by
+# plugin type.  Plugins whose PV prefix extends another's (e.g. Proc1:TIFF: under
+# Proc1:) are nested as children.  Optionally change the suffix; must be called before iocInit.
+#NDPluginInventorySetPvSuffix("Plugins_RBV")
+
 # Load NDPluginPva plugin
 NDPvaConfigure("PVA1", $(QSIZE), 0, "$(PORT)", 0, $(PREFIX)Pva1:Image, 0, 0, 0)
 dbLoadRecords("NDPva.template",  "P=$(PREFIX),R=Pva1:, PORT=PVA1,ADDR=0,TIMEOUT=1,NDARRAY_PORT=$(PORT)")
