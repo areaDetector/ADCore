@@ -222,6 +222,27 @@ jobs:
       shell: bash
       run: ./bin/*/plugin-test
 
+    - name: Test late NDArray release during exit
+      if: ${{ matrix.test }}
+      shell: bash
+      run: python -c "import glob, subprocess; subprocess.run([glob.glob('./bin/*/ndarray-shutdown-test')[0]], check=True, timeout=15)"
+
+    - name: Test plugin shutdown ordering and retained PVA values
+      if: ${{ matrix.test }}
+      shell: bash
+      run: |
+        python - <<'PY'
+        import glob, subprocess
+        program = glob.glob('./bin/*/ndarray-plugin-shutdown-test')[0]
+        for mode in ['stats', 'pva', 'pva-snapshot', 'roi-stopped', 'roi-scaled', 'roi-source-first']:
+            subprocess.run([program, mode], check=True, timeout=15)
+        PY
+
+    - name: Test allocation failure and shutdown across plugins
+      if: ${{ matrix.test }}
+      shell: bash
+      run: python ADApp/pluginTests/run-plugin-shutdown-tests.py ./bin/*/ndarray-all-plugin-shutdown-test
+
     - name: Generate coverage report
       if: ${{ matrix.coverage }}
       run: |

@@ -147,18 +147,28 @@ endif
 
 include $(TOP)/ADApp/commonDriverMakefile
 
-# Standalone exit regressions run in separate processes without Boost.
+# This isolated exit-callback regression does not depend on Boost.
 PROD_IOC_Linux += ndarray-shutdown-test
 PROD_IOC_Darwin += ndarray-shutdown-test
 PROD_IOC_WIN32 += ndarray-shutdown-test
 ndarray-shutdown-test_SRCS += ndarray-shutdown-test.cpp
-
 PROD_IOC_Linux += ndarray-plugin-shutdown-test
 PROD_IOC_Darwin += ndarray-plugin-shutdown-test
 PROD_IOC_WIN32 += ndarray-plugin-shutdown-test
 ndarray-plugin-shutdown-test_SRCS += ndarray-plugin-shutdown-test.cpp
+PROD_IOC_Linux += ndarray-all-plugin-shutdown-test
+PROD_IOC_Darwin += ndarray-all-plugin-shutdown-test
+PROD_IOC_WIN32 += ndarray-all-plugin-shutdown-test
+ndarray-all-plugin-shutdown-test_SRCS += ndarray-all-plugin-shutdown-test.cpp
 ifeq ($(WITH_PVA),YES)
   ndarray-plugin-shutdown-test_CPPFLAGS += -DHAVE_PVA
+  ndarray-all-plugin-shutdown-test_CPPFLAGS += -DHAVE_PVA
 endif
+ifeq ($(WITH_JSON),YES)
+  ndarray-all-plugin-shutdown-test_CPPFLAGS += -DHAVE_JSON
+endif
+$(foreach feature,HDF5 TIFF JPEG NETCDF NEXUS GRAPHICSMAGICK PVXS ZLIB,$(if $(filter YES,$(WITH_$(feature))),$(eval ndarray-all-plugin-shutdown-test_CPPFLAGS += -DHAVE_$(feature))))
+# These headers are also needed when the standalone tests are built without Boost.
+$(foreach feature,HDF5 TIFF JPEG NEXUS XML2 GRAPHICSMAGICK,$(eval USR_INCLUDES += $(addprefix -I, $($(feature)_INCLUDE))))
 
 include $(TOP)/configure/RULES

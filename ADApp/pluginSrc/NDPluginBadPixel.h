@@ -1,5 +1,5 @@
-#ifndef NDPluginProcess_H
-#define NDPluginProcess_H
+#ifndef NDPluginBadPixel_H
+#define NDPluginBadPixel_H
 
 #include <vector>
 #include <set>
