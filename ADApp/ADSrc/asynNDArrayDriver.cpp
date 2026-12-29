@@ -866,7 +866,7 @@ asynNDArrayDriver::asynNDArrayDriver(const char *portName, int maxAddr, int maxB
                      interfaceMask | asynInt32Mask | asynFloat64Mask | asynOctetMask | asynInt32ArrayMask | asynGenericPointerMask | asynDrvUserMask,
                      interruptMask | asynInt32Mask | asynFloat64Mask | asynOctetMask | asynInt32ArrayMask | asynGenericPointerMask,
                      asynFlags, autoConnect, priority, stackSize),
-      pNDArrayPool(NULL), queuedArrayCountMutex_(NULL), queuedArrayCount_(0),
+      pNDArrayPool(NULL), maxAddr_(maxAddr), queuedArrayCountMutex_(NULL), queuedArrayCount_(0),
       queuedArrayUpdateRun_(true)
 {
     char versionString[20];
@@ -1027,6 +1027,9 @@ asynNDArrayDriver::asynNDArrayDriver(const char *portName, int maxAddr, int maxB
 void asynNDArrayDriver::shutdownPortDriver() {
     asynPrint(pasynUserSelf, ASYN_TRACE_FLOW, "%s shutting down\n", driverName);
 
+    if (!queuedArrayUpdateRun_) return;
+    if (this->pNDArrayPoolPvt_) this->pNDArrayPoolPvt_->stopAllocations();
+
     queuedArrayUpdateRun_ = false;
     epicsEventSignal(queuedArrayEvent_);
     epicsEventWait(queuedArrayUpdateDone_);
@@ -1034,6 +1037,8 @@ void asynNDArrayDriver::shutdownPortDriver() {
 #ifdef ASYN_DESTRUCTIBLE
     asynPortDriver::shutdownPortDriver();
 #endif
+
+    releaseCachedArrays();
 }
 
 asynNDArrayDriver::~asynNDArrayDriver()
@@ -1046,9 +1051,36 @@ asynNDArrayDriver::~asynNDArrayDriver()
         shutdownPortDriver();
     }
 
-    delete this->pNDArrayPoolPvt_;
+    // Release the driver's cached arrays before waiting for all pool references
+    // to return. Plugin caches may refer to arrays owned by upstream pools, so
+    // NDArray::release() routes each one to its actual owner.
+    releaseCachedArrays();
+
+    if (this->pNDArrayPoolPvt_) {
+        this->pNDArrayPoolPvt_->stopAllocations();
+        // Exit hooks run serially. PVA may return arrays in a later hook,
+        // so an unbounded wait here would prevent those releases forever.
+        if (!this->pNDArrayPoolPvt_->waitForAllArrays(1.0)) {
+            asynPrint(pasynUserSelf, ASYN_TRACE_WARNING,
+                "%s: deferring NDArrayPool cleanup until retained arrays are released\n", portName);
+        }
+        this->pNDArrayPoolPvt_->releaseDriver();
+        this->pNDArrayPoolPvt_ = NULL;
+    }
+
     free(this->pArrays);
     delete this->pAttributeList;
     delete this->queuedArrayCountMutex_;
+}
+
+void asynNDArrayDriver::releaseCachedArrays()
+{
+    if (!this->pArrays) return;
+    for (int i = 0; i < this->maxAddr_; i++) {
+        if (this->pArrays[i]) {
+            this->pArrays[i]->release();
+            this->pArrays[i] = NULL;
+        }
+    }
 }
 

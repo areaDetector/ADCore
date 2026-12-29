@@ -242,6 +242,8 @@ protected:
 
 private:
     asynStatus preAllocateBuffers();
+    void releaseCachedArrays();
+    int maxAddr_;
     NDArrayPool *pNDArrayPoolPvt_;
     epicsMutex *queuedArrayCountMutex_;
     epicsEventId queuedArrayEvent_;

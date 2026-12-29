@@ -7,6 +7,7 @@
  */
 
 #include <vector>
+#include <thread>
 
 #include "boost/test/unit_test.hpp"
 
@@ -100,6 +101,26 @@ private:
     std::vector<int> processedIds_;
 };
 
+class CachedInputTestPlugin : public NDPluginDriver
+{
+public:
+    CachedInputTestPlugin(const std::string& port, const std::string& driverPort)
+        : NDPluginDriver(port.c_str(), QUEUE_SIZE, 1, driverPort.c_str(), 0,
+              1, 0, 0, asynGenericPointerMask, asynGenericPointerMask, 0, 1, 0, 0, 1)
+    {
+        setIntegerParam(NDArrayCallbacks, 0);
+    }
+    ~CachedInputTestPlugin() { shutdownPortDriver(); }
+    void receiveArray(NDArray *array) { driverCallback(pasynUserSelf, array); }
+    int cachedReferenceCount() { return pArrays[0]->getReferenceCount(); }
+protected:
+    void processCallbacks(NDArray *array)
+    {
+        beginProcessCallbacks(array);
+        endProcessCallbacks(array, true, false);
+    }
+};
+
 struct QueueTestFixture
 {
     QueueTestDriver *driver;
@@ -164,6 +185,59 @@ struct QueueTestFixture
 };
 
 BOOST_FIXTURE_TEST_SUITE(NDPluginDriverQueueTests, QueueTestFixture)
+
+BOOST_AUTO_TEST_CASE(test_blocking_plugin_shutdown_releases_both_cached_references)
+{
+    std::string cachedPort("cachedInput");
+    uniqueAsynPortName(cachedPort);
+    CachedInputTestPlugin cached(cachedPort, driver->portName);
+    size_t dims = 16;
+    NDArray *array = driver->pNDArrayPool->alloc(1, &dims, NDUInt8, 0, NULL);
+    BOOST_REQUIRE(array != NULL);
+    cached.receiveArray(array);
+    array->release();
+    BOOST_CHECK_EQUAL(array->getReferenceCount(), 2);
+    cached.shutdownPortDriver();
+    cached.shutdownPortDriver(); // A repeated shutdown must not wait on consumed events.
+    BOOST_CHECK_EQUAL(array->getReferenceCount(), 0);
+    checkAllArraysReturnedToPool();
+}
+
+BOOST_AUTO_TEST_CASE(test_shutdown_interrupts_sort_wait_and_releases_sorted_arrays)
+{
+    std::string cachedPort("sortedShutdown");
+    uniqueAsynPortName(cachedPort);
+    CachedInputTestPlugin cached(cachedPort, driver->portName);
+    AsynPortClientContainer client(cachedPort);
+    client.write(NDArrayCallbacksString, 1);
+    client.write(NDPluginDriverSortSizeString, 10);
+    client.write(NDPluginDriverSortTimeString, 60.0);
+    client.write(NDPluginDriverSortModeString, 1);
+    size_t dims = 16;
+    NDArray *array = driver->pNDArrayPool->alloc(1, &dims, NDUInt8, 0, NULL);
+    BOOST_REQUIRE(array != NULL);
+    array->uniqueId = 10; // Held for sorting, rather than sent immediately.
+    cached.receiveArray(array);
+    array->release();
+    BOOST_CHECK_EQUAL(cached.cachedReferenceCount(), 2); // Cache plus sorted list.
+    cached.shutdownPortDriver();
+    checkAllArraysReturnedToPool();
+}
+
+BOOST_AUTO_TEST_CASE(test_shutdown_discards_pending_queue)
+{
+    fillQueue(5);
+    std::thread shutdown([this]() { plugin->shutdownPortDriver(); });
+    bool cleared = waitForQueuedArrayCount(1);
+    plugin->releaseProcessing();
+    shutdown.join();
+    BOOST_CHECK(cleared);
+    std::vector<int> processed = plugin->getProcessedIds();
+    BOOST_REQUIRE_EQUAL(processed.size(), 1);
+    BOOST_CHECK_EQUAL(processed[0], 0);
+    BOOST_CHECK_EQUAL(driver->getQueuedArrayCount(), 0);
+    checkAllArraysReturnedToPool();
+}
 
 BOOST_AUTO_TEST_CASE(test_clear_queue_while_receiving_arrays)
 {

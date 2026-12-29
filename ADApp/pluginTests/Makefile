@@ -147,4 +147,10 @@ endif
 
 include $(TOP)/ADApp/commonDriverMakefile
 
+# Standalone exit regressions run in separate processes without Boost.
+PROD_IOC_Linux += ndarray-shutdown-test
+PROD_IOC_Darwin += ndarray-shutdown-test
+PROD_IOC_WIN32 += ndarray-shutdown-test
+ndarray-shutdown-test_SRCS += ndarray-shutdown-test.cpp
+
 include $(TOP)/configure/RULES

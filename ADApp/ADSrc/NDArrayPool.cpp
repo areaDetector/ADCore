@@ -8,12 +8,14 @@
 
 #include <string.h>
 #include <stdlib.h>
+#include <chrono>
 #include <dbDefs.h>
 #include <stdint.h>
 
 #include <epicsMutex.h>
 #include <epicsThread.h>
 #include <epicsTime.h>
+#include <errlog.h>
 #include <ellLib.h>
 #include <cantProceed.h>
 
@@ -52,9 +54,17 @@ extern "C" {epicsExportAddress(int, eraseNDAttributes);}
   * all of the NDArray objects; 0=unlimited.
   */
 NDArrayPool::NDArrayPool(class asynNDArrayDriver *pDriver, size_t maxMemory)
-  : numBuffers_(0), maxMemory_(maxMemory), memorySize_(0), pDriver_(pDriver)
+  : listLock_(NULL), arraysReturnedEvent_(NULL), numBuffers_(0), stopping_(false), driverReleased_(false),
+    maxMemory_(maxMemory), memorySize_(0), pDriver_(pDriver)
 {
   listLock_ = epicsMutexCreate();
+  arraysReturnedEvent_ = epicsEventCreate(epicsEventEmpty);
+}
+
+NDArrayPool::~NDArrayPool()
+{
+  epicsEventDestroy(arraysReturnedEvent_);
+  epicsMutexDestroy(listLock_);
 }
 
 /** Set default frame buffer allocation and deallocation functions
@@ -151,6 +161,11 @@ NDArray* NDArrayPool::alloc(int ndims, size_t *dims, NDDataType_t dataType, size
   const char* functionName = "NDArrayPool::alloc:";
 
   epicsMutexLock(listLock_);
+
+  if (stopping_) {
+    epicsMutexUnlock(listLock_);
+    return NULL;
+  }
 
   // Compute the required NDArray size
   NDArray::computeArrayInfo(ndims, dims, dataType, &arrayInfo);
@@ -315,7 +330,7 @@ int NDArrayPool::reserve(NDArray *pArray)
 
   /* Make sure we own this array */
   if (pArray->pNDArrayPool != this) {
-    asynPrint(pDriver_->pasynUserSelf, ASYN_TRACE_ERROR,
+    errlogPrintf(
       "%s::%s: ERROR, not owner!  owner=%p, should be this=%p\n",
       driverName, functionName, pArray->pNDArrayPool, this);
     return(ND_ERROR);
@@ -347,10 +362,11 @@ int NDArrayPool::reserve(NDArray *pArray)
 int NDArrayPool::release(NDArray *pArray)
 {
   const char *functionName = "release";
+  bool deletePool;
 
   /* Make sure we own this array */
   if (pArray->pNDArrayPool != this) {
-    asynPrint(pDriver_->pasynUserSelf, ASYN_TRACE_ERROR,
+    errlogPrintf(
       "%s::%s: ERROR, not owner!  owner=%p, should be this=%p\n",
       driverName, functionName, pArray->pNDArrayPool, this);
     return(ND_ERROR);
@@ -371,7 +387,14 @@ int NDArrayPool::release(NDArray *pArray)
 
   // Call release hook (for pools that manage objects derived from NDArray class)
   onReleaseArray(pArray);
+  // Signal while holding the lock: a waiter may destroy the pool as soon as
+  // this unlocks. Do not access pool or array members after unlocking.
+  if (stopping_ && pArray->referenceCount == 0)
+    epicsEventSignal(arraysReturnedEvent_);
+  if (driverReleased_) emptyFreeListLocked();
+  deletePool = driverReleased_ && numBuffers_ == 0;
   epicsMutexUnlock(listLock_);
+  if (deletePool) delete this;
   return ND_SUCCESS;
 }
 
@@ -632,7 +655,7 @@ int NDArrayPool::convert(NDArray *pIn,
   for (i=0; i<pIn->ndims; i++) {
     dimsOutCopy[i].size = dimsOutCopy[i].size/dimsOutCopy[i].binning;
     if (dimsOutCopy[i].size <= 0) {
-      asynPrint(pDriver_->pasynUserSelf, ASYN_TRACE_ERROR,
+      errlogPrintf(
         "%s:%s: ERROR, invalid output dimension, size=%d, binning=%d\n",
         driverName, functionName, (int)dimsOut[i].size, dimsOut[i].binning);
       return(ND_ERROR);
@@ -649,7 +672,7 @@ int NDArrayPool::convert(NDArray *pIn,
   pOut = alloc(pIn->ndims, dimSizeOut, dataTypeOut, 0, NULL);
   *ppOut = pOut;
   if (!pOut) {
-    asynPrint(pDriver_->pasynUserSelf, ASYN_TRACE_ERROR,
+    errlogPrintf(
       "%s:%s: ERROR, cannot allocate output array\n",
       driverName, functionName);
     return(ND_ERROR);
@@ -766,9 +789,15 @@ int NDArrayPool::getNumFree()
 /** Deletes all of the NDArrays in the free list */
 void NDArrayPool::emptyFreeList()
 {
+  epicsMutexLock(listLock_);
+  emptyFreeListLocked();
+  epicsMutexUnlock(listLock_);
+}
+
+void NDArrayPool::emptyFreeListLocked()
+{
   NDArray *freeArray;
   std::multiset<freeListElement>::iterator it;
-  epicsMutexLock(listLock_);
   while (!freeList_.empty()) {
     it = freeList_.begin();
     freeArray = it->pArray_;
@@ -777,6 +806,61 @@ void NDArrayPool::emptyFreeList()
     numBuffers_--;
     delete freeArray;
   }
+}
+
+/** Prevent new arrays from being allocated from this pool. */
+void NDArrayPool::stopAllocations()
+{
+  epicsMutexLock(listLock_);
+  stopping_ = true;
+  epicsMutexUnlock(listLock_);
+}
+
+/** Wait up to timeout seconds for all arrays to return after stopAllocations().
+  * Returns false if another owner still retains an array at the deadline. */
+bool NDArrayPool::waitForAllArrays(double timeout)
+{
+  const std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
+  for (;;) {
+    epicsMutexLock(listLock_);
+    bool allReturned = ((int)freeList_.size() == numBuffers_);
+    epicsMutexUnlock(listLock_);
+    if (allReturned) return true;
+    double remaining = timeout - std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    if (remaining <= 0) return false;
+    epicsEventWaitWithTimeout(arraysReturnedEvent_, remaining);
+  }
+}
+
+/** Relinquish the driver's ownership of this heap-allocated pool.
+  * Free arrays are deleted immediately. Arrays still held by other owners keep
+  * the pool alive, and the final release deletes the last array and the pool.
+  * The caller must not use the pool after this call. */
+void NDArrayPool::releaseDriver()
+{
+  epicsMutexLock(listLock_);
+  stopping_ = true;
+  pDriver_ = NULL;
+  driverReleased_ = true;
+  emptyFreeListLocked();
+  bool deletePool = (numBuffers_ == 0);
+  epicsMutexUnlock(listLock_);
+  if (deletePool) delete this;
+}
+
+// An array reference keeps its pool alive, but its originating driver may
+// already be gone. Serialize queue accounting with releaseDriver().
+void NDArrayPool::incrementQueuedArrayCount()
+{
+  epicsMutexLock(listLock_);
+  if (pDriver_) pDriver_->incrementQueuedArrayCount();
+  epicsMutexUnlock(listLock_);
+}
+
+void NDArrayPool::decrementQueuedArrayCount()
+{
+  epicsMutexLock(listLock_);
+  if (pDriver_) pDriver_->decrementQueuedArrayCount();
   epicsMutexUnlock(listLock_);
 }
 

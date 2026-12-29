@@ -3,6 +3,7 @@
 
 #include <set>
 #include <epicsTypes.h>
+#include <epicsEvent.h>
 #include <epicsMessageQueue.h>
 #include <epicsThread.h>
 #include <epicsTime.h>
@@ -129,6 +130,7 @@ private:
     /* Our data */
     int numThreads_;
     bool pluginStarted_;
+    bool shuttingDown_;
     bool firstOutputArray_;
     asynUser *pasynUserGenericPointer_;          /**< asynUser for connecting to NDArray driver */
     void *asynGenericPointerPvt_;                /**< Handle for connecting to NDArray driver */
@@ -144,6 +146,9 @@ private:
     int dimsPrev_[ND_ARRAY_MAX_DIMS];
     bool compressionAware_;
     Throttler *throttler_;
+    epicsEventId sortingThreadEvent_;
+    epicsEventId sortingThreadDone_;
+    bool sortingThreadRun_;
 };
 
 

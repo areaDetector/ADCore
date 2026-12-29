@@ -10,10 +10,42 @@
 
 #include <string.h>
 #include <stdint.h>
+#include <atomic>
+#include <thread>
 
 #include "testingutilities.h"
 
 using namespace std;
+
+namespace {
+struct CleanupCounts {
+    std::atomic<int> arrays, buffers, pools;
+    CleanupCounts() : arrays(0), buffers(0), pools(0) {}
+};
+
+class TrackedArray : public NDArray {
+public:
+    explicit TrackedArray(CleanupCounts& counts) : counts_(counts) {}
+    ~TrackedArray() { ++counts_.arrays; }
+private:
+    CleanupCounts& counts_;
+};
+
+class TrackedPool : public NDArrayPool {
+public:
+    TrackedPool(asynNDArrayDriver *driver, CleanupCounts& counts)
+        : NDArrayPool(driver, 0), counts_(counts) {}
+    ~TrackedPool() { ++counts_.pools; }
+    void frameFree(void *data) {
+        if (data) ++counts_.buffers;
+        NDArrayPool::frameFree(data);
+    }
+protected:
+    NDArray *createArray() { return new TrackedArray(counts_); }
+private:
+    CleanupCounts& counts_;
+};
+}
 
 
 struct NDArrayPoolFixture
@@ -127,6 +159,69 @@ BOOST_AUTO_TEST_CASE(test_Pool)
   BOOST_CHECK_EQUAL(pPool->getNumFree(), 0);
   pPool->report(stdout, 6);
 
+}
+
+BOOST_AUTO_TEST_CASE(test_shutdown_wait_has_deadline_and_wakes_on_return)
+{
+    size_t dims = 16;
+    NDArray *array = pPool->alloc(1, &dims, NDUInt8, 0, NULL);
+    BOOST_REQUIRE(array != NULL);
+    pPool->stopAllocations();
+    BOOST_CHECK(pPool->alloc(1, &dims, NDUInt8, 0, NULL) == NULL);
+    BOOST_CHECK(!pPool->waitForAllArrays(0.01));
+    std::thread releaser([array]() { array->release(); });
+    bool returned = pPool->waitForAllArrays(2.0);
+    releaser.join();
+    BOOST_CHECK(returned);
+}
+
+BOOST_AUTO_TEST_CASE(test_late_release_frees_arrays_buffers_and_pool)
+{
+    CleanupCounts counts;
+    TrackedPool *pool = new TrackedPool(dummy_driver, counts);
+    size_t dims = 16;
+    NDArray *retained = pool->alloc(1, &dims, NDUInt8, 0, NULL);
+    NDArray *available = pool->alloc(1, &dims, NDUInt8, 0, NULL);
+    BOOST_REQUIRE(retained != NULL && available != NULL);
+    retained->reserve();
+    available->release();
+
+    pool->releaseDriver();
+    BOOST_CHECK_EQUAL(counts.arrays.load(), 1);
+    BOOST_CHECK_EQUAL(counts.buffers.load(), 1);
+    BOOST_CHECK_EQUAL(counts.pools.load(), 0);
+    BOOST_CHECK(pool->alloc(1, &dims, NDUInt8, 0, NULL) == NULL);
+    // Queue bookkeeping must no longer call a driver after it has detached.
+    pool->incrementQueuedArrayCount();
+    pool->decrementQueuedArrayCount();
+    BOOST_CHECK_EQUAL(dummy_driver->getQueuedArrayCount(), 0);
+    retained->release();
+    BOOST_CHECK_EQUAL(counts.pools.load(), 0);
+    retained->release();
+    BOOST_CHECK_EQUAL(counts.arrays.load(), 2);
+    BOOST_CHECK_EQUAL(counts.buffers.load(), 2);
+    BOOST_CHECK_EQUAL(counts.pools.load(), 1);
+}
+
+BOOST_AUTO_TEST_CASE(test_driver_release_races_with_final_array_releases)
+{
+    CleanupCounts counts;
+    const int iterations = 100;
+    for (int i = 0; i < iterations; ++i) {
+        TrackedPool *pool = new TrackedPool(dummy_driver, counts);
+        size_t dims = 16;
+        NDArray *array = pool->alloc(1, &dims, NDUInt8, 0, NULL);
+        BOOST_REQUIRE(array != NULL);
+        array->reserve();
+        std::thread first([array]() { array->release(); });
+        std::thread second([array]() { array->release(); });
+        pool->releaseDriver();
+        first.join();
+        second.join();
+    }
+    BOOST_CHECK_EQUAL(counts.arrays.load(), iterations);
+    BOOST_CHECK_EQUAL(counts.buffers.load(), iterations);
+    BOOST_CHECK_EQUAL(counts.pools.load(), iterations);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
