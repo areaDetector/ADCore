@@ -88,6 +88,21 @@ asynStatus NDPluginCircularBuff::calculateTrigger(NDArray *pArray, int *trig)
   * and then exposes the buffers.
   * \param[in] pArray  The NDArray from the callback.
   */
+void NDPluginCircularBuff::shutdownPortDriver()
+{
+    NDPluginDriver::shutdownPortDriver();
+    lock();
+    preBuffer_->clear();
+    if (pOldArray_) { pOldArray_->release(); pOldArray_ = NULL; }
+    unlock();
+}
+
+NDPluginCircularBuff::~NDPluginCircularBuff()
+{
+    shutdownPortDriver();
+    delete preBuffer_;
+}
+
 void NDPluginCircularBuff::processCallbacks(NDArray *pArray)
 {
     /*

@@ -15,9 +15,14 @@
 ExposeDataTask::ExposeDataTask(NDPluginAttrPlot& plugin)
     : plugin_(plugin),
       stop_(false),
+      stopEvent_(epicsEventEmpty),
       thread_(*this, "dataExpose", epicsThreadGetStackSize(epicsThreadStackBig),
               epicsThreadPriorityMedium)
 { }
+
+ExposeDataTask::~ExposeDataTask() {
+    stop();
+}
 
 void ExposeDataTask::start() {
     thread_.start();
@@ -28,12 +33,23 @@ void ExposeDataTask::run() {
         plugin_.lock();
         plugin_.callback_data();
         plugin_.unlock();
-        epicsThreadSleep(ND_ATTRPLOT_DATA_EXPOSURE_PERIOD);
+        stopEvent_.wait(ND_ATTRPLOT_DATA_EXPOSURE_PERIOD);
     }
 }
 
 void ExposeDataTask::stop() {
     stop_ = true;
+    stopEvent_.signal();
+    thread_.exitWait();
+}
+
+void NDPluginAttrPlot::shutdownPortDriver() {
+    expose_task_.stop();
+    NDPluginDriver::shutdownPortDriver();
+}
+
+NDPluginAttrPlot::~NDPluginAttrPlot() {
+    shutdownPortDriver();
 }
 
 NDPluginAttrPlot::NDPluginAttrPlot(const char * port, int n_attributes,
@@ -116,7 +132,7 @@ void NDPluginAttrPlot::callback_data() {
         // the remaining arrays with the last point
         std::fill(tmp_arr + n_copied,
                 tmp_arr + cache_size,
-                *(tmp_arr + n_copied - 1));
+                n_copied ? tmp_arr[n_copied - 1] : epicsNAN);
         doCallbacksFloat64Array(tmp_arr, cache_size, NDAttrPlotData, (int)i);
     }
 

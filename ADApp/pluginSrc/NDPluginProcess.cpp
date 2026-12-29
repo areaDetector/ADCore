@@ -17,6 +17,21 @@
 
 static const char *driverName="NDPluginProcess";
 
+void NDPluginProcess::shutdownPortDriver()
+{
+    NDPluginDriver::shutdownPortDriver();
+    lock();
+    if (pBackground) { pBackground->release(); pBackground = NULL; }
+    if (pFlatField) { pFlatField->release(); pFlatField = NULL; }
+    if (pFilter) { pFilter->release(); pFilter = NULL; }
+    unlock();
+}
+
+NDPluginProcess::~NDPluginProcess()
+{
+    shutdownPortDriver();
+}
+
 
 /** Callback function that is called by the NDArray driver with new NDArray data.
   * Does image processing.

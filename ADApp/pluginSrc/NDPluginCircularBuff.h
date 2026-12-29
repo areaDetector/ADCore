@@ -37,6 +37,8 @@ public:
                  int maxBuffers, size_t maxMemory,
                  int priority, int stackSize);
     /* These methods override the virtual methods in the base class */
+    virtual ~NDPluginCircularBuff();
+    virtual void shutdownPortDriver();
     void processCallbacks(NDArray *pArray);
     asynStatus writeInt32(asynUser *pasynUser, epicsInt32 value);
     asynStatus writeOctet(asynUser *pasynUser, const char *value, size_t nChars, size_t *nActual);

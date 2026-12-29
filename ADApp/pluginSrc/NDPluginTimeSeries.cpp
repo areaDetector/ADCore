@@ -94,6 +94,23 @@ NDPluginTimeSeries::NDPluginTimeSeries(const char *portName, int queueSize, int 
 
 }
 
+void NDPluginTimeSeries::shutdownPortDriver()
+{
+  NDPluginDriver::shutdownPortDriver();
+  lock();
+  if (pTimeCircular_) { pTimeCircular_->release(); pTimeCircular_ = NULL; }
+  unlock();
+}
+
+NDPluginTimeSeries::~NDPluginTimeSeries()
+{
+  shutdownPortDriver();
+  free(averageStore_);
+  free(signalData_);
+  free(timeAxis_);
+  free(timeStamp_);
+}
+
 void NDPluginTimeSeries::computeNumAverage()
 {
   if (timePerPoint_ == 0) {

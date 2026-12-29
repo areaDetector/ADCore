@@ -23,6 +23,7 @@ public:
 
 protected:
     /* These methods override the virtual methods in the base class */
+    virtual ~NDPluginGather();
     virtual void processCallbacks(NDArray *pArray);
     virtual asynStatus connectToArrayPort(void);
     virtual asynStatus setArrayInterrupt(int connect);

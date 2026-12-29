@@ -41,6 +41,8 @@ public:
                      int priority, int stackSize);
 
   //These methods override the virtual methods in the base class
+  virtual ~NDPluginTimeSeries();
+  virtual void shutdownPortDriver();
   void processCallbacks(NDArray *pArray);
   asynStatus writeInt32(asynUser *pasynUser, epicsInt32 value);
   asynStatus writeFloat64(asynUser *pasynUser, epicsFloat64 value);

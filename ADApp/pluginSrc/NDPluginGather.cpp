@@ -67,6 +67,15 @@ NDPluginGather::NDPluginGather(const char *portName, int queueSize, int blocking
 }
 
 
+NDPluginGather::~NDPluginGather()
+{
+    // Dispatch setArrayInterrupt() while the per-source state is still intact.
+    shutdownPortDriver();
+    for (int i = 0; i < maxPorts_; ++i)
+        pasynManager->freeAsynUser(NDArraySrc_[i].pasynUserGenericPointer);
+    free(NDArraySrc_);
+}
+
 extern "C" {static void driverCallback(void *drvPvt, asynUser *pasynUser, void *genericPointer)
 {
     NDPluginDriver *pNDPluginDriver = (NDPluginDriver *)drvPvt;
