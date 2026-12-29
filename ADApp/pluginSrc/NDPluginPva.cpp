@@ -152,10 +152,17 @@ void NDPluginPva::processCallbacks(NDArray *pArray)
 NDPluginPva::NDPluginPva(const char *portName, int queueSize,
         int blockingCallbacks, const char *NDArrayPort, int NDArrayAddr,
         const char *pvName, int maxBuffers, size_t maxMemory, int priority, int stackSize)
+    : NDPluginPva(portName, queueSize, blockingCallbacks, NDArrayPort, NDArrayAddr,
+                  pvName, maxBuffers, maxMemory, priority, stackSize, 0)
+{}
+
+NDPluginPva::NDPluginPva(const char *portName, int queueSize,
+        int blockingCallbacks, const char *NDArrayPort, int NDArrayAddr,
+        const char *pvName, int maxBuffers, size_t maxMemory, int priority, int stackSize, int asynFlags)
     /* Invoke the base class constructor */
     : NDPluginDriver(portName, queueSize, blockingCallbacks,
             NDArrayPort, NDArrayAddr, 1, maxBuffers, maxMemory, 0, 0,
-            0, 1, priority, stackSize, 1, true),
+            asynFlags, 1, priority, stackSize, 1, true),
             m_record(NTNDArrayRecord::create(pvName))
 {
     createParam(NDPluginPvaPvNameString, asynParamOctet, &NDPluginPvaPvName);
@@ -184,13 +191,34 @@ NDPluginPva::NDPluginPva(const char *portName, int queueSize,
         throw runtime_error("couldn't add record to master database");
 }
 
+void NDPluginPva::shutdownPortDriver()
+{
+    // Join callbacks before releasing members used by processCallbacks().
+    NDPluginDriver::shutdownPortDriver();
+    if (m_record) {
+        PVDatabasePtr master = PVDatabase::getMaster();
+        if (master->findRecord(m_record->getRecordName()) == m_record)
+            master->removeRecord(m_record);
+        m_record.reset();
+    }
+}
+
+NDPluginPva::~NDPluginPva()
+{
+    shutdownPortDriver();
+}
+
 /* Configuration routine.  Called directly, or from the iocsh function */
 extern "C" int NDPvaConfigure(const char *portName, int queueSize,
         int blockingCallbacks, const char *NDArrayPort, int NDArrayAddr,
         const char *pvName, int maxBuffers, size_t maxMemory, int priority, int stackSize)
 {
+    int flags = 0;
+#ifdef ASYN_DESTRUCTIBLE
+    flags |= ASYN_DESTRUCTIBLE;
+#endif
     NDPluginPva *pPlugin = new NDPluginPva(portName, queueSize, blockingCallbacks, NDArrayPort,
-                                           NDArrayAddr, pvName, maxBuffers, maxMemory, priority, stackSize);
+                                           NDArrayAddr, pvName, maxBuffers, maxMemory, priority, stackSize, flags);
     return pPlugin->start();
 }
 

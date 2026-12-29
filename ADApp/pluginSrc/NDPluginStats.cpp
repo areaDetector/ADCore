@@ -806,12 +806,20 @@ NDPluginStats::NDPluginStats(const char *portName, int queueSize, int blockingCa
                          const char *NDArrayPort, int NDArrayAddr,
                          int maxBuffers, size_t maxMemory,
                          int priority, int stackSize, int maxThreads)
+    : NDPluginStats(portName, queueSize, blockingCallbacks, NDArrayPort, NDArrayAddr,
+                    maxBuffers, maxMemory, priority, stackSize, maxThreads, 0)
+{}
+
+NDPluginStats::NDPluginStats(const char *portName, int queueSize, int blockingCallbacks,
+                         const char *NDArrayPort, int NDArrayAddr,
+                         int maxBuffers, size_t maxMemory,
+                         int priority, int stackSize, int maxThreads, int asynFlags)
     /* Invoke the base class constructor */
     : NDPluginDriver(portName, queueSize, blockingCallbacks,
                    NDArrayPort, NDArrayAddr, 2, maxBuffers, maxMemory,
                    asynInt32ArrayMask | asynFloat64ArrayMask | asynGenericPointerMask,
                    asynInt32ArrayMask | asynFloat64ArrayMask | asynGenericPointerMask,
-                   0, 1, priority, stackSize, maxThreads)
+                   asynFlags, 1, priority, stackSize, maxThreads)
 {
     //static const char *functionName = "NDPluginStats";
 
@@ -883,14 +891,23 @@ NDPluginStats::NDPluginStats(const char *portName, int queueSize, int blockingCa
     connectToArrayPort();
 }
 
+NDPluginStats::~NDPluginStats()
+{
+    shutdownPortDriver();
+}
+
 /** Configuration command */
 extern "C" int NDStatsConfigure(const char *portName, int queueSize, int blockingCallbacks,
                                  const char *NDArrayPort, int NDArrayAddr,
                                  int maxBuffers, size_t maxMemory,
                                  int priority, int stackSize, int maxThreads)
 {
+    int flags = 0;
+#ifdef ASYN_DESTRUCTIBLE
+    flags |= ASYN_DESTRUCTIBLE;
+#endif
     NDPluginStats *pPlugin = new NDPluginStats(portName, queueSize, blockingCallbacks, NDArrayPort, NDArrayAddr,
-                                              maxBuffers, maxMemory, priority, stackSize, maxThreads);
+                                              maxBuffers, maxMemory, priority, stackSize, maxThreads, flags);
     return pPlugin->start();
 }
 

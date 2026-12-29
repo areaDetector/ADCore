@@ -153,4 +153,12 @@ PROD_IOC_Darwin += ndarray-shutdown-test
 PROD_IOC_WIN32 += ndarray-shutdown-test
 ndarray-shutdown-test_SRCS += ndarray-shutdown-test.cpp
 
+PROD_IOC_Linux += ndarray-plugin-shutdown-test
+PROD_IOC_Darwin += ndarray-plugin-shutdown-test
+PROD_IOC_WIN32 += ndarray-plugin-shutdown-test
+ndarray-plugin-shutdown-test_SRCS += ndarray-plugin-shutdown-test.cpp
+ifeq ($(WITH_PVA),YES)
+  ndarray-plugin-shutdown-test_CPPFLAGS += -DHAVE_PVA
+endif
+
 include $(TOP)/configure/RULES

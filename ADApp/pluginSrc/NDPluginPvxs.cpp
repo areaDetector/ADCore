@@ -29,6 +29,7 @@ private:
     string m_name;
     pvxs::Value m_value;
     pvxs::server::SharedPV m_pv;
+    pvxs::server::Server m_server;
 
 public:
     virtual ~NTNDArrayRecordPvxs () {};
@@ -36,6 +37,7 @@ public:
     virtual bool init ();
     virtual void process () {}
     void update (NDArray *pArray);
+    void close ();
 };
 
 NTNDArrayRecordPvxsPtr NTNDArrayRecordPvxs::create (string const & name)
@@ -54,7 +56,8 @@ bool NTNDArrayRecordPvxs::init ()
     m_pv = pvxs::server::SharedPV(pvxs::server::SharedPV::buildReadonly());
     m_pv.open(m_value);
     // use singleton pvxs server
-    pvxs::ioc::server().addPV(m_name, m_pv);
+    m_server = pvxs::ioc::server();
+    m_server.addPV(m_name, m_pv);
     m_converter.reset(new NTNDArrayConverterPvxs(m_value));
     return true;
 }
@@ -63,6 +66,30 @@ void NTNDArrayRecordPvxs::update(NDArray *pArray)
 {
     m_converter->fromArray(pArray);
     m_pv.post(m_value);
+}
+
+void NTNDArrayRecordPvxs::close()
+{
+    // Keep the server handle valid even if its IOC exit hook ran first.
+    m_server.removePV(m_name);
+    m_pv.close();
+    m_converter.reset();
+    m_value = pvxs::Value();
+    m_server = pvxs::server::Server();
+}
+
+void NDPluginPvxs::shutdownPortDriver()
+{
+    NDPluginDriver::shutdownPortDriver();
+    if (m_record) {
+        m_record->close();
+        m_record.reset();
+    }
+}
+
+NDPluginPvxs::~NDPluginPvxs()
+{
+    shutdownPortDriver();
 }
 
 /** Callback function that is called by the NDArray driver with new NDArray
