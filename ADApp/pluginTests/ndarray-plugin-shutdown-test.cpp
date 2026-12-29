@@ -4,6 +4,7 @@
 #include <string.h>
 #include <epicsExit.h>
 #include <epicsThread.h>
+#include <iocsh.h>
 #include <asynPortClient.h>
 #include <NDPluginROI.h>
 #include <NDPluginStats.h>
@@ -12,10 +13,12 @@
 #include <pv/pvDatabase.h>
 #endif
 
-extern "C" int NDStatsConfigure(const char *, int, int, const char *, int, int, size_t, int, int, int);
+extern "C" {
+NDPLUGIN_API extern void (*pvar_func_NDStatsRegister)(void);
 #ifdef HAVE_PVA
-extern "C" int NDPvaConfigure(const char *, int, int, const char *, int, const char *, int, size_t, int, int);
+NDPLUGIN_API extern void (*pvar_func_NDPvaRegister)(void);
 #endif
+}
 
 namespace {
 int allocated = 0, freed = 0;
@@ -93,13 +96,15 @@ int main(int argc, char **argv)
 #ifdef ASYN_DESTRUCTIBLE
         if (pva) {
 #ifdef HAVE_PVA
-            check(NDPvaConfigure("shutdownPlugin", 4, 1, "shutdownSource", 0,
-                "ADCORE-SHUTDOWN:Image", 0, 0, 0, 0) == asynSuccess, "configure PVA");
+            (*pvar_func_NDPvaRegister)();
+            check(iocshCmd("NDPvaConfigure shutdownPlugin 4 1 shutdownSource 0 "
+                           "ADCORE-SHUTDOWN:Image 0 0 0 0") == 0, "configure PVA");
 #endif
         } else {
             check(strcmp(argv[1], "stats") == 0, "valid mode");
-            check(NDStatsConfigure("shutdownPlugin", 4, 1, "shutdownSource", 0,
-                0, 0, 0, 0, 1) == asynSuccess, "configure Stats");
+            (*pvar_func_NDStatsRegister)();
+            check(iocshCmd("NDStatsConfigure shutdownPlugin 4 1 shutdownSource 0 "
+                           "0 0 0 0 1") == 0, "configure Stats");
         }
         setInt("shutdownPlugin", NDPluginDriverEnableCallbacksString, 1);
         setInt("shutdownPlugin", NDArrayCallbacksString, 0);

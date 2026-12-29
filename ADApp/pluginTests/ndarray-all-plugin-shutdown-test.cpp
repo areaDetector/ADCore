@@ -1,4 +1,8 @@
 /* Each invocation owns a fresh set of asyn ports and EPICS exit hooks. */
+#ifdef _WIN32
+// Define Windows integer types before libjpeg's compatibility typedefs.
+#include <basetsd.h>
+#endif
 #include <atomic>
 #include <thread>
 #include <stdio.h>
