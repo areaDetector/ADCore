@@ -2,13 +2,82 @@ Destructible drivers
 ====================
 
 Since asyn R4-45, subclasses of ``asynPortDriver`` can declare themselves as
-destructible. This makes asyn call ``asynPortDriver::shudownPortDriver()`` on
+destructible. This makes asyn call ``asynPortDriver::shutdownPortDriver()`` on
 IOC shutdown, after which, the driver is deleted. This means that on recent
 versions of asyn, destructors are run, whereas on older versions, they are not.
 Performing shutdown correctly is important so that the driver disconnects from
 the device properly, releasing device resources and allowing clean reconnection.
 
 Here are the guidelines for making a destructible driver.
+
+NDArray pool cleanup
+--------------------
+
+Driver shutdown must stop acquisition and join producer threads before calling
+the base ``shutdownPortDriver()``. The base stops new allocations from the
+driver's pool and releases its cached ``pArrays``. Plugin shutdown also
+disconnects input callbacks, drops queued arrays, stops the sorting thread,
+and releases its retained input array and sorted arrays.
+
+The base destructor waits up to one second for arrays to return. Exit callbacks
+run serially, so a longer or unlimited wait could block a later PVA callback
+that owns the remaining arrays. If references remain after this wait, the pool
+detaches from the driver and frees its currently available arrays. Each later
+final array release frees that array; the last one also deletes the pool.
+The array data and pool remain valid until their owners release them. Owners
+must still return their references; references never released cannot be reclaimed.
+
+The Stats and PVA IOC configuration commands opt into destructible-driver
+support on asyn R4-45 and newer. PVA shutdown stops its callbacks before removing
+its published database record and releasing its own record reference. A client
+which still holds an image value may return its array after driver destruction;
+the deferred pool lifetime supports this case. The legacy C++ constructors keep
+their original non-destructible default for compatibility with subclasses.
+
+Producer subclasses must release any private NDArray caches as well as stopping
+their workers; the base only knows about ``pArrays``. Plugins sharing a producer's
+pool must also handle failed allocations if processing overlaps pool shutdown.
+
+Process, CircularBuff and TimeSeries release their private NDArray caches after
+joining input callbacks. Gather disconnects each configured input while its
+per-input state still exists. AttrPlot joins its exposure worker. File plugins
+close an open file and release captured arrays while their format-specific
+methods are still available; HDF5 also stops its flush worker. PVXS removes its
+published PV and releases its image value on explicit shutdown.
+
+These cleanup methods do not opt every plugin into automatic IOC destruction.
+The IOC configuration flags still determine which objects asyn deletes. A new
+destructible subclass must stop its own workers and release its private caches
+before its base destructors run. Shutdown calls on an individual object must be
+serialized and must begin with its driver mutex unlocked. A bounded pool wait
+is not a global exit deadline: waits from several pools can accumulate, and
+joining an unresponsive callback can still block shutdown.
+
+In-process asyn clients should disconnect before their driver is deleted.
+Supporting a SyncIO client that disconnects later also requires an asyn-side
+check that its cached ``drvPvt`` still belongs to a live registered interface
+(`asyn PR #251 <https://github.com/epics-modules/asyn/pull/251>`_).
+The ADCore pool lifetime changes alone cannot make a cached asyn driver pointer
+safe. Remote PVA image snapshots have a different lifetime: their NDArray
+reference keeps the detached pool alive until they release it.
+
+The public ``NDArray::pDriver`` pointer does not retain a driver. Code returning
+late arrays must use ``NDArray::release()`` rather than dereferencing this
+pointer. A custom frame allocator must keep any SDK or allocator context needed
+by its free function alive until the last frame is returned.
+
+Shutdown discards queued frames. Applications requiring complete file output
+must stop acquisition and wait for downstream processing and writing to finish
+before exiting. Rebuild dependent drivers/plugins and relink IOCs after these
+changes because the C++ class layouts have changed.
+
+The standalone ``ndarray-all-plugin-shutdown-test`` exercises the compiled
+plugin types with live, stopped and deleted sources, disabled callbacks, and
+pending queues. Run its matrix in separate processes with
+``python ADApp/pluginTests/run-plugin-shutdown-tests.py bin/<arch>/ndarray-all-plugin-shutdown-test``.
+File modes additionally check retained capture buffers and selected streaming
+formats. These tests use malloc-backed synthetic images; they do not validate
+hardware allocator lifetimes or arbitrary external subclasses.
 
 When backwards compatibility is not needed
 ------------------------------------------
