@@ -34,6 +34,8 @@ public:
                  bool compressionAware = false);
 
     /* These methods override those in the base class */
+    virtual ~NDPluginFile();
+    virtual void shutdownPortDriver();
     virtual void processCallbacks(NDArray *pArray);
     virtual asynStatus writeInt32(asynUser *pasynUser, epicsInt32 value);
     virtual asynStatus writeNDArray(asynUser *pasynUser, void *genericPointer);
@@ -82,6 +84,7 @@ private:
 
     std::vector<NDArray*> pCapture;
     epicsMutexId fileMutexId;
+    bool fileOpen_;
     bool useAttrFilePrefix;
     bool lazyOpen;
     NDArrayInfo_t *ndArrayInfoInit; /**< The NDArray information at file open time.

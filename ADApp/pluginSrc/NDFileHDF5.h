@@ -8,6 +8,8 @@
 #define NDFileHDF5_H
 
 #include <list>
+#include <atomic>
+#include <epicsEvent.h>
 #include <string.h>
 #include <hdf5.h>
 #include <NDPluginFile.h>
@@ -77,6 +79,8 @@ class NDPLUGIN_API NDFileHDF5 : public NDPluginFile
     NDFileHDF5(const char *portName, int queueSize, int blockingCallbacks,
                const char *NDArrayPort, int NDArrayAddr,
                int priority, int stackSize);
+    virtual ~NDFileHDF5();
+    virtual void shutdownPortDriver();
 
     /* The methods that this class implements */
     virtual asynStatus openFile(const char *fileName, NDFileOpenMode_t openMode, NDArray *pArray);
@@ -241,6 +245,8 @@ class NDPLUGIN_API NDFileHDF5 : public NDPluginFile
     char *hostname;
 
     epicsEventId flushEventId;
+    std::atomic<bool> flushTaskRun_;
+    epicsEvent flushTaskDone_;
     epicsMutex flushLock;
 
     std::list<NDFileHDF5AttributeDataset*> attrList;

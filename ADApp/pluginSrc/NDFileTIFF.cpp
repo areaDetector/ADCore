@@ -683,3 +683,8 @@ extern "C" void NDFileTIFFRegister(void)
 extern "C" {
 epicsExportRegistrar(NDFileTIFFRegister);
 }
+
+NDFileTIFF::~NDFileTIFF()
+{
+    shutdownPortDriver();
+}

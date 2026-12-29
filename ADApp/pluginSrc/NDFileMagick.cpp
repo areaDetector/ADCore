@@ -259,3 +259,8 @@ extern "C" void NDFileMagickRegister(void)
 extern "C" {
 epicsExportRegistrar(NDFileMagickRegister);
 }
+
+NDFileMagick::~NDFileMagick()
+{
+    shutdownPortDriver();
+}
