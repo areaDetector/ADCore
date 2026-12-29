@@ -515,6 +515,11 @@ asynStatus NDFileTIFF::readFile(NDArray **pArray)
 
     pImage = this->pNDArrayPool->alloc(ndims, dims, dataType, 0, 0);
     *pArray = pImage;
+    if (!pImage) {
+        asynPrint(pasynUserSelf, ASYN_TRACE_ERROR,
+                  "%s::%s: cannot allocate input array\n", driverName, functionName);
+        return asynError;
+    }
     buffer = (char *)pImage->pData;
     for (strip=0; strip < numStrips; strip++) {
         size = (int)TIFFReadEncodedStrip(this->tiff, strip, buffer, pImage->dataSize-totalSize);

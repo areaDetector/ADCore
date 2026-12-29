@@ -77,6 +77,7 @@ static NDArray *allocArray(NDArray *input, int dataType = -1, size_t dataSize=0,
         dims[i] = input->dims[i].size;
 
     NDArray *output = pool->alloc(input->ndims, dims, dt, dataSize, pData);
+    if (!output) return NULL;
     // Use copy method to copy metadata.  copyData=false, copyDimensions=true, copyDataType=false
     pool->copy(input, output, false, true, false);
 
@@ -248,6 +249,7 @@ NDArray *compressJPEG(NDArray *input, int quality, NDCodecStatus_t *status, char
     jpeg_destroy_compress(&jpegInfo);
 
     if (!output) {
+        free(outData);
         sprintf(errorMessage, "Failed to allocate JPEG array");
         *status = NDCODEC_ERROR;
         return NULL;

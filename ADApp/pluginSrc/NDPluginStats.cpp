@@ -581,36 +581,39 @@ void NDPluginStats::processCallbacks(NDArray *pArray)
 
     size_t dims=MAX_TIME_SERIES_TYPES;
     NDArray *pTimeSeriesArray = this->pNDArrayPool->alloc(1, &dims, NDFloat64, 0, NULL);
-    epicsFloat64 *timeSeries = (epicsFloat64 *)pTimeSeriesArray->pData;
-    pTimeSeriesArray->uniqueId  = pArray->uniqueId;
-    pTimeSeriesArray->timeStamp = pArray->timeStamp;
-    pTimeSeriesArray->epicsTS   = pArray->epicsTS;
+    if (pTimeSeriesArray) {
+        epicsFloat64 *timeSeries = (epicsFloat64 *)pTimeSeriesArray->pData;
+        pTimeSeriesArray->uniqueId  = pArray->uniqueId;
+        pTimeSeriesArray->timeStamp = pArray->timeStamp;
+        pTimeSeriesArray->epicsTS   = pArray->epicsTS;
 
-    timeSeries[TSMinValue]        = pStats->min;
-    timeSeries[TSMinX]            = (double)pStats->minX;
-    timeSeries[TSMinY]            = (double)pStats->minY;
-    timeSeries[TSMaxValue]        = pStats->max;
-    timeSeries[TSMaxX]            = (double)pStats->maxX;
-    timeSeries[TSMaxY]            = (double)pStats->maxY;
-    timeSeries[TSMeanValue]       = pStats->mean;
-    timeSeries[TSSigmaValue]      = pStats->sigma;
-    timeSeries[TSTotal]           = pStats->total;
-    timeSeries[TSNet]             = pStats->net;
-    timeSeries[TSCentroidTotal]   = pStats->centroidTotal;
-    timeSeries[TSCentroidX]       = pStats->centroidX;
-    timeSeries[TSCentroidY]       = pStats->centroidY;
-    timeSeries[TSSigmaX]          = pStats->sigmaX;
-    timeSeries[TSSigmaY]          = pStats->sigmaY;
-    timeSeries[TSSigmaXY]         = pStats->sigmaXY;
-    timeSeries[TSSkewX]           = pStats->skewX;
-    timeSeries[TSSkewY]           = pStats->skewY;
-    timeSeries[TSKurtosisX]       = pStats->kurtosisX;
-    timeSeries[TSKurtosisY]       = pStats->kurtosisY;
-    timeSeries[TSEccentricity]    = pStats->eccentricity;
-    timeSeries[TSOrientation]     = pStats->orientation;
-    timeSeries[TSTimestamp]       = pArray->timeStamp;
-    doCallbacksGenericPointer(pTimeSeriesArray, NDArrayData, 1);
-    pTimeSeriesArray->release();
+        timeSeries[TSMinValue]        = pStats->min;
+        timeSeries[TSMinX]            = (double)pStats->minX;
+        timeSeries[TSMinY]            = (double)pStats->minY;
+        timeSeries[TSMaxValue]        = pStats->max;
+        timeSeries[TSMaxX]            = (double)pStats->maxX;
+        timeSeries[TSMaxY]            = (double)pStats->maxY;
+        timeSeries[TSMeanValue]       = pStats->mean;
+        timeSeries[TSSigmaValue]      = pStats->sigma;
+        timeSeries[TSTotal]           = pStats->total;
+        timeSeries[TSNet]             = pStats->net;
+        timeSeries[TSCentroidTotal]   = pStats->centroidTotal;
+        timeSeries[TSCentroidX]       = pStats->centroidX;
+        timeSeries[TSCentroidY]       = pStats->centroidY;
+        timeSeries[TSSigmaX]          = pStats->sigmaX;
+        timeSeries[TSSigmaY]          = pStats->sigmaY;
+        timeSeries[TSSigmaXY]         = pStats->sigmaXY;
+        timeSeries[TSSkewX]           = pStats->skewX;
+        timeSeries[TSSkewY]           = pStats->skewY;
+        timeSeries[TSKurtosisX]       = pStats->kurtosisX;
+        timeSeries[TSKurtosisY]       = pStats->kurtosisY;
+        timeSeries[TSEccentricity]    = pStats->eccentricity;
+        timeSeries[TSOrientation]     = pStats->orientation;
+        timeSeries[TSTimestamp]       = pArray->timeStamp;
+        doCallbacksGenericPointer(pTimeSeriesArray, NDArrayData, 1);
+        pTimeSeriesArray->release();
+    }
+
 
 
     if (computeStatistics) {

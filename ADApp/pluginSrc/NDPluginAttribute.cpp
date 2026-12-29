@@ -97,6 +97,11 @@ void NDPluginAttribute::doTimeSeriesCallbacks(NDArray *pArray)
 
   size_t dims=maxAttributes_;
   NDArray *pTimeSeriesArray = this->pNDArrayPool->alloc(1, &dims, NDFloat64, 0, NULL);
+  if (!pTimeSeriesArray) {
+    asynPrint(pasynUserSelf, ASYN_TRACE_ERROR,
+              "NDPluginAttribute::doTimeSeriesCallbacks: cannot allocate output array\n");
+    return;
+  }
   for (i=0; i<maxAttributes_; i++) {
     epicsFloat64 *timeSeries = (epicsFloat64 *)pTimeSeriesArray->pData;
     pTimeSeriesArray->uniqueId  = pArray->uniqueId;

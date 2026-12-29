@@ -21,7 +21,7 @@
 
 #define MIN(A,B) ((A <= B) ? A : B)
 
-//static const char *driverName = "NDPluginFFT";
+static const char *driverName = "NDPluginFFT";
 
 /** Constructor for NDPluginFFT; most parameters are simply passed to NDPluginDriver::NDPluginDriver.
   * \param[in] portName The name of the asyn port driver to be created.
@@ -210,14 +210,19 @@ void NDPluginFFT::doArrayCallbacks(fftPvt_t *pPvt)
     dims[0] = pPvt->nFreqX;
     dims[1] = pPvt->nFreqY;
     pArrayOut = pNDArrayPool->alloc(pPvt->rank, dims, NDFloat64, 0, 0);
-    pOut=(double *)pArrayOut->pData;
-    memcpy(pOut, FFTAbsValue_, freqSize * sizeof(double));
-    this->getAttributes(pArrayOut->pAttributeList);
-    getTimeStamp(&pArrayOut->epicsTS);
-    epicsTimeGetCurrent(&now);
-    pArrayOut->timeStamp = now.secPastEpoch + now.nsec / 1.e9;
-    pArrayOut->uniqueId = uniqueId_++;
-    NDPluginDriver::endProcessCallbacks(pArrayOut, false, false);
+    if (pArrayOut) {
+      pOut=(double *)pArrayOut->pData;
+      memcpy(pOut, FFTAbsValue_, freqSize * sizeof(double));
+      this->getAttributes(pArrayOut->pAttributeList);
+      getTimeStamp(&pArrayOut->epicsTS);
+      epicsTimeGetCurrent(&now);
+      pArrayOut->timeStamp = now.secPastEpoch + now.nsec / 1.e9;
+      pArrayOut->uniqueId = uniqueId_++;
+      NDPluginDriver::endProcessCallbacks(pArrayOut, false, false);
+    } else {
+      asynPrint(pasynUserSelf, ASYN_TRACE_ERROR,
+                "%s::doFFTCallbacks: cannot allocate output array\n", driverName);
+    }
   }
 
   /* Do waveform callbacks.  This only does the first row for 2-D FFTs. */
