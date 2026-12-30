@@ -956,9 +956,12 @@ NDPluginFile::NDPluginFile(const char *portName, int queueSize, int blockingCall
 
 void NDPluginFile::shutdownPortDriver()
 {
+    // Join callbacks before closing their file. Base shutdown stops pool
+    // allocations and releases pArrays, but the port lock and parameter library
+    // remain available until destruction. closeFile() must not need new arrays
+    // or cached pArrays, and must still dispatch to the leaf file plugin.
     NDPluginDriver::shutdownPortDriver();
     lock();
-    // Call this while the leaf file plugin can still dispatch closeFile().
     if (fileOpen_) closeFileBase();
     setIntegerParam(NDFileCapture, 0);
     setIntegerParam(NDWriteFile, 0);

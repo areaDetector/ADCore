@@ -20,8 +20,8 @@ def main():
             modes += ["cache-stopped"]
         if plugin.startswith("file"):
             modes += ["capture", "capture-source-first"]
-        if plugin in ("file-hdf5", "file-netcdf", "file-tiff", "file-jpeg"):
-            modes += ["stream"]
+        if plugin in ("file-hdf5", "file-netcdf", "file-tiff", "file-jpeg", "file-nexus", "file-magick"):
+            modes += ["stream", "stream-queued", "stream-stopped"]
         for mode in modes:
             with tempfile.TemporaryDirectory(prefix="adcore-shutdown-") as directory:
                 try:

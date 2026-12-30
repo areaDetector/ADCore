@@ -5,6 +5,7 @@
 #endif
 #include <atomic>
 #include <thread>
+#include <vector>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -93,10 +94,10 @@ public:
 };
 struct Gate {
     epicsEvent started, resume, done, disconnected;
-    std::atomic<int> callbacks;
+    std::atomic<int> callbacks, opened, closed;
     bool hold;
     Gate(bool pause) : started(epicsEventEmpty), resume(epicsEventEmpty), done(epicsEventEmpty),
-        disconnected(epicsEventEmpty), callbacks(0), hold(pause) {}
+        disconnected(epicsEventEmpty), callbacks(0), opened(0), closed(0), hold(pause) {}
 };
 template <class Plugin> class HeldPlugin : public Plugin {
     Gate &gate_;
@@ -116,6 +117,23 @@ public:
         Plugin::processCallbacks(array);
         ++gate_.callbacks;
         gate_.done.signal();
+    }
+};
+template <class Plugin> class HeldFilePlugin : public HeldPlugin<Plugin> {
+    Gate &gate_;
+public:
+    template <typename... Args> HeldFilePlugin(Gate &gate, Args... args)
+        : HeldPlugin<Plugin>(gate, args...), gate_(gate) {}
+    ~HeldFilePlugin() { this->shutdownPortDriver(); }
+    asynStatus openFile(const char *name, NDFileOpenMode_t mode, NDArray *array) {
+        asynStatus status = Plugin::openFile(name, mode, array);
+        if (status == asynSuccess) ++gate_.opened;
+        return status;
+    }
+    asynStatus closeFile() {
+        check(gate_.opened == gate_.closed + 1, "close only an open file");
+        ++gate_.closed;
+        return Plugin::closeFile();
     }
 };
 NDPluginDriver *createPlugin(const char *name, int blocking, Gate &gate) {
@@ -143,24 +161,28 @@ NDPluginDriver *createPlugin(const char *name, int blocking, Gate &gate) {
         plugin->start_expose();
         return plugin;
     }
-    if (!strcmp(name, "file")) return new HeldPlugin<NDFileNull>(gate, COMMON, 0, 0);
+    if (!strcmp(name, "file")) return new HeldFilePlugin<NDFileNull>(gate, COMMON, 0, 0);
 #ifdef HAVE_HDF5
-    if (!strcmp(name, "file-hdf5")) return new HeldPlugin<NDFileHDF5>(gate, COMMON, 0, 0);
+    if (!strcmp(name, "file-hdf5")) return new HeldFilePlugin<NDFileHDF5>(gate, COMMON, 0, 0);
 #endif
 #ifdef HAVE_TIFF
-    if (!strcmp(name, "file-tiff")) return new HeldPlugin<NDFileTIFF>(gate, COMMON, 0, 0);
+    if (!strcmp(name, "file-tiff")) return new HeldFilePlugin<NDFileTIFF>(gate, COMMON, 0, 0);
 #endif
 #ifdef HAVE_JPEG
-    if (!strcmp(name, "file-jpeg")) return new HeldPlugin<NDFileJPEG>(gate, COMMON, 0, 0);
+    if (!strcmp(name, "file-jpeg")) return new HeldFilePlugin<NDFileJPEG>(gate, COMMON, 0, 0);
 #endif
 #ifdef HAVE_NETCDF
-    if (!strcmp(name, "file-netcdf")) return new HeldPlugin<NDFileNetCDF>(gate, COMMON, 0, 0);
+    if (!strcmp(name, "file-netcdf")) return new HeldFilePlugin<NDFileNetCDF>(gate, COMMON, 0, 0);
 #endif
 #ifdef HAVE_NEXUS
-    if (!strcmp(name, "file-nexus")) return new HeldPlugin<NDFileNexus>(gate, COMMON, 0, 0);
+    if (!strcmp(name, "file-nexus")) return new HeldFilePlugin<NDFileNexus>(gate, COMMON, 0, 0);
 #endif
 #ifdef HAVE_GRAPHICSMAGICK
-    if (!strcmp(name, "file-magick")) return new HeldPlugin<NDFileMagick>(gate, COMMON, 0, 0);
+    if (!strcmp(name, "file-magick")) {
+        // Direct construction bypasses the initialization in NDFileMagickConfigure.
+        Magick::InitializeMagick(NULL);
+        return new HeldFilePlugin<NDFileMagick>(gate, COMMON, 0, 0);
+    }
 #endif
 #ifdef HAVE_JSON
     if (!strcmp(name, "badpixel")) return THREADED(NDPluginBadPixel);
@@ -212,11 +234,14 @@ int main(int argc, char **argv) {
     }
     check(argc == 3, "specify plugin and shutdown mode");
     const char *name = argv[1], *mode = argv[2];
+    const char *outputFile = !strcmp(name, "file-magick") ? "shutdown-image.png" : "shutdown-image";
     bool capture = !strcmp(mode, "capture") || !strcmp(mode, "capture-source-first");
-    bool stream = !strcmp(mode, "stream");
+    bool queuedStream = !strcmp(mode, "stream-queued");
+    bool stoppedStream = !strcmp(mode, "stream-stopped");
+    bool stream = !strcmp(mode, "stream") || queuedStream || stoppedStream;
     bool cacheStopped = !strcmp(mode, "cache-stopped");
-    bool blocking = !strcmp(mode, "blocking-stopped") || capture || stream || cacheStopped;
-    bool queued = !strcmp(mode, "queued");
+    bool blocking = !strcmp(mode, "blocking-stopped") || capture || (stream && !queuedStream) || cacheStopped;
+    bool queued = !strcmp(mode, "queued") || queuedStream;
     bool live = !strcmp(mode, "live") || !strcmp(mode, "disabled") || queued;
     check(live || blocking || !strcmp(mode, "stopped") || !strcmp(mode, "source-first"), "valid mode");
     NDArrayPool::setDefaultFrameMemoryFunctions(allocateFrame, freeFrame);
@@ -224,7 +249,7 @@ int main(int argc, char **argv) {
     if (!strcmp(name, "pvxs")) pvar_func_pvxsBaseRegistrar();
 #endif
     Source *source = new Source();
-    Gate gate(!blocking);
+    Gate gate(!blocking && !queuedStream);
     NDPluginDriver *plugin = createPlugin(name, blocking, gate);
     if (!plugin) {
         delete source;
@@ -269,13 +294,27 @@ int main(int argc, char **argv) {
         if (stream) {
             setString(NDFilePathString, "./");
             setString(NDFileNameString, "shutdown-image");
-            setString(NDFileTemplateString, "%s%s");
+            setString(NDFileTemplateString, !strcmp(name, "file-magick") ? "%s%s.png" : "%s%s");
             setInt(NDAutoIncrementString, 0);
+#ifdef HAVE_NEXUS
+            if (!strcmp(name, "file-nexus")) {
+                FILE *layout = fopen("shutdown-layout.xml", "w");
+                check(layout != NULL, "create NeXus layout");
+                fputs("<NXroot><NXentry name=\"entry\"><NXdata name=\"data\">"
+                      "<data type=\"pArray\"/></NXdata></NXentry></NXroot>", layout);
+                check(fclose(layout) == 0, "write NeXus layout");
+                setString(NDFileNexusTemplatePathString, "./");
+                setString(NDFileNexusTemplateFileString, "shutdown-layout.xml");
+            }
+#endif
         }
         setInt(NDFileWriteModeString, stream ? NDFileModeStream : NDFileModeCapture);
         setInt(NDFileNumCaptureString, 3);
         setInt(NDAutoSaveString, 0);
         setInt(NDFileCaptureString, 1);
+        if (stream && static_cast<NDPluginFile *>(plugin)->supportsMultipleArrays)
+            check(gate.opened == 1 && gate.closed == 0, "stream leaves a file open for shutdown");
+        if (queuedStream) gate.hold = true;
     }
     if (!strcmp(mode, "blocking-stopped")) source->pNDArrayPool->stopAllocations();
     source->publish();
@@ -295,7 +334,7 @@ int main(int argc, char **argv) {
     check(gate.done.wait(3.0), "callback completed");
     if (queued) {
         shutdown.join();
-        check(gate.callbacks == 1, "queued arrays discarded during shutdown");
+        check(gate.callbacks == (queuedStream ? 2 : 1), "queued arrays discarded during shutdown");
     }
     if (!strcmp(mode, "disabled")) setInt(NDPluginDriverEnableCallbacksString, 0);
     if (!strcmp(name, "process") && (live || cacheStopped) && !queued) {
@@ -319,32 +358,44 @@ int main(int argc, char **argv) {
     if (!strcmp(name, "process") && !live && !cacheStopped) {
         check(writeInt(NDPluginProcessSaveBackgroundString, 1) == asynSuccess, "no cached output to save");
     }
+    if (stoppedStream) {
+        setInt(NDFileCaptureString, 0);
+        check(gate.opened == gate.closed, "explicit stream stop closed the file");
+    }
     plugin->shutdownPortDriver();
+    check(gate.opened == gate.closed, "shutdown closed every successfully opened file");
+    int closed = gate.closed.load();
+    plugin->shutdownPortDriver();
+    check(gate.closed == closed, "repeated shutdown did not close the file again");
     if (stream) {
+        check(gate.opened > 0, "stream opened a file");
         int status = -1;
         { asynInt32Client client(pluginPort, 0, NDFileWriteStatusString); check(client.read(&status) == asynSuccess, "file status readable"); }
         check(status == NDFileWriteOK, "stream closed without errors");
-        FILE *file = fopen("shutdown-image", "rb");
+        FILE *file = fopen(outputFile, "rb");
         check(file != NULL, "stream output exists");
         check(fseek(file, 0, SEEK_END) == 0 && ftell(file) > 0, "stream output is nonempty");
         fclose(file);
 #ifdef HAVE_HDF5
-        if (!strcmp(name, "file-hdf5")) {
+        if (!strcmp(name, "file-hdf5") || !strcmp(name, "file-nexus")) {
             check(H5Fget_obj_count(H5F_OBJ_ALL, H5F_OBJ_FILE) == 0, "HDF5 writer closed");
-            hid_t saved = H5Fopen("shutdown-image", H5F_ACC_RDONLY, H5P_DEFAULT);
+            hid_t saved = H5Fopen(outputFile, H5F_ACC_RDONLY, H5P_DEFAULT);
             check(saved >= 0, "HDF5 output readable");
             hid_t data = H5Dopen2(saved, "/entry/data/data", H5P_DEFAULT);
             check(data >= 0, "HDF5 image dataset exists");
             hid_t space = H5Dget_space(data);
-            check(H5Sget_simple_extent_npoints(space) == 256, "HDF5 saved frame size");
-            unsigned char pixels[256];
-            check(H5Dread(data, H5T_NATIVE_UCHAR, H5S_ALL, H5S_ALL, H5P_DEFAULT, pixels) >= 0, "HDF5 saved frame readable");
+            // NeXus preallocates all three capture slots; only the first is written.
+            size_t points = !strcmp(name, "file-nexus") ? 3 * 256 : 256;
+            check(H5Sget_simple_extent_npoints(space) == hssize_t(points), "HDF5 saved frame size");
+            std::vector<unsigned char> pixels(points);
+            check(H5Dread(data, H5T_NATIVE_UCHAR, H5S_ALL, H5S_ALL, H5P_DEFAULT, pixels.data()) >= 0, "HDF5 saved frame readable");
             for (int i = 0; i < 256; ++i) check(pixels[i] == 42, "HDF5 saved pixels preserved");
             H5Sclose(space); H5Dclose(data); H5Fclose(saved);
         }
 #endif
     }
     delete plugin;
+    check(gate.closed == closed, "destruction after shutdown did not close the file again");
     delete source;
     check(allocated.load() > 0 && allocated.load() == freed.load(), "all frame buffers freed");
     NDArrayPool::setDefaultFrameMemoryFunctions(malloc, free);

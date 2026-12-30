@@ -153,6 +153,8 @@ void NDArrayPool::onReleaseArray(NDArray *pArray)
   * this NDArray would cause the cumulative memory allocated for the pool to exceed
   * maxMemory then an error will be returned. alloc() sets the reference count for the
   * returned NDArray to 1.
+  * Returns NULL if allocation fails or stopAllocations() has been called.
+  * Producers must stop and join their workers before base driver shutdown.
   */
 NDArray* NDArrayPool::alloc(int ndims, size_t *dims, NDDataType_t dataType, size_t dataSize, void *pData)
 {

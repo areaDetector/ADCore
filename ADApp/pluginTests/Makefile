@@ -168,6 +168,11 @@ ifeq ($(WITH_JSON),YES)
   ndarray-all-plugin-shutdown-test_CPPFLAGS += -DHAVE_JSON
 endif
 $(foreach feature,HDF5 TIFF JPEG NETCDF NEXUS GRAPHICSMAGICK PVXS ZLIB,$(if $(filter YES,$(WITH_$(feature))),$(eval ndarray-all-plugin-shutdown-test_CPPFLAGS += -DHAVE_$(feature))))
+ifeq ($(WITH_GRAPHICSMAGICK),YES)
+  ifeq ($(GRAPHICSMAGICK_PREFIX_SYMBOLS),YES)
+    ndarray-all-plugin-shutdown-test_CPPFLAGS += -DPREFIX_MAGICK_SYMBOLS
+  endif
+endif
 # These headers are also needed when the standalone tests are built without Boost.
 $(foreach feature,HDF5 TIFF JPEG NEXUS XML2 GRAPHICSMAGICK,$(eval USR_INCLUDES += $(addprefix -I, $($(feature)_INCLUDE))))
 

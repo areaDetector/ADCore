@@ -84,9 +84,34 @@ files respectively, in the configure/ directory of the appropriate release of th
 
 Base classes were extended with support for asyn port shutdown and driver
 destruction that is available since asyn R4-45. This functionality is optional:
-existing drivers do not change behavior unless they opt in. See the plugin and
-driver guidelines in the documentation for instructions on how to write a
-destructible driver.
+automatic IOC destruction requires a driver to opt in with `ASYN_DESTRUCTIBLE`.
+Explicit shutdown and deletion also perform the cleanup described below. See
+the [destructible driver guidelines](docs/ADCore/destructible.rst) for details.
+
+  * **Rebuild all dependent drivers and plugins, and relink IOCs.** C++ class
+    layouts have changed. The legacy Stats and PVA constructor overloads preserve
+    source compatibility; they do not preserve binary compatibility.
+  * Retained NDArrays now keep their pool alive after driver destruction. The
+    final array release reclaims the detached pool. `NDArray::pDriver` is a
+    non-owning compatibility pointer and may dangle; retaining an array does
+    not retain its driver. Return arrays with `NDArray::release()`.
+  * Producer drivers must stop acquisition, join workers and callbacks, release
+    private array caches, and then call their immediate base shutdown method
+    (for example, `ADDriver::shutdownPortDriver()`). Calling
+    `asynPortDriver::shutdownPortDriver()` directly skips NDArray cleanup.
+    Pool `alloc()` returns NULL once base shutdown stops allocations, as it
+    already does on allocation failure; callers must check the result.
+  * Each driver destructor waits up to one second for its pool's arrays to
+    return before deferring cleanup. These waits can accumulate across pools;
+    they are not a global IOC shutdown deadline.
+  * File plugins close open files and release captured arrays on shutdown.
+    External `NDPluginFile` subclasses must invoke shutdown while their
+    format-specific virtual methods and resources are still available, including
+    from the leaf destructor for explicit deletion. Inheriting only the base
+    destructor does not provide automatic format-specific file closure.
+  * Shutdown drops queued frames. To preserve all acquired frames, stop
+    acquisition and allow downstream processing and file writing to complete
+    before exiting. Stop in-process client operations before driver deletion.
 
 ## __R3-14 (December 1, 2024)__
 

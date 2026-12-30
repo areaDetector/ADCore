@@ -118,7 +118,9 @@ private:
 
 public:
     class NDArrayPool *pNDArrayPool;  /**< The NDArrayPool object that created this array */
-    class asynNDArrayDriver *pDriver; /**< The asynNDArrayDriver that created this array */
+    class asynNDArrayDriver *pDriver; /**< Non-owning pointer to the creating driver; may dangle after driver
+                                      * destruction even while this array is retained. Use reserve()/release()
+                                      * for array lifetime; do not dereference without ensuring driver lifetime. */
     int           uniqueId;     /**< A number that must be unique for all NDArrays produced by a driver after is has started */
     double        timeStamp;    /**< The time stamp in seconds for this array; seconds since EPICS epoch (00:00:00 UTC, January 1, 1990)
                                   * is recommended, but some drivers may use a different start time.*/

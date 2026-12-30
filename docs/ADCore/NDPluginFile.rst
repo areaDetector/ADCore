@@ -33,6 +33,15 @@ functions ``openFile()``, ``readFile()``, ``writeFile()``, and
 :doc:`NDFileTIFF` actually supports the ``readFile()`` function, though
 further support is planned for future releases.
 
+For shutdown and explicit deletion, the leaf subclass must call
+``shutdownPortDriver()`` while its ``closeFile()`` implementation and resources
+are still available. The base destructor alone cannot close a format-specific
+file. The base shutdown first stops input callbacks and runs NDArray base
+shutdown, then closes any open file and releases captured arrays. The port
+mutex and parameters remain available, but ``closeFile()`` must not depend on
+cached ``pArrays`` or new pool allocations. See :doc:`destructible` for the
+subclass recipe and client shutdown requirements.
+
 The NDArray callback data can be written to disk in 1 of 3 modes:
 
 #. Single mode. In this mode each NDArray callback results in a separate

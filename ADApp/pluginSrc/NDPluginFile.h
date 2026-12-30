@@ -1,6 +1,8 @@
 #ifndef NDPluginFile_H
 #define NDPluginFile_H
 
+#include <atomic>
+
 #include <epicsTypes.h>
 #include <epicsMutex.h>
 
@@ -84,7 +86,9 @@ private:
 
     std::vector<NDArray*> pCapture;
     epicsMutexId fileMutexId;
-    bool fileOpen_;
+    // File operations update this under fileMutexId with the port lock released;
+    // shutdown reads it with the port lock held after joining input callbacks.
+    std::atomic<bool> fileOpen_;
     bool useAttrFilePrefix;
     bool lazyOpen;
     NDArrayInfo_t *ndArrayInfoInit; /**< The NDArray information at file open time.

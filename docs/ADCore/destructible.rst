@@ -14,8 +14,12 @@ NDArray pool cleanup
 --------------------
 
 Driver shutdown must stop acquisition and join producer threads before calling
-the base ``shutdownPortDriver()``. The base stops new allocations from the
-driver's pool and releases its cached ``pArrays``. Plugin shutdown also
+the base ``shutdownPortDriver()``. Call the immediate base implementation, for
+example ``ADDriver::shutdownPortDriver()`` from a detector driver, rather than
+skipping directly to ``asynPortDriver``. The intermediate NDArray base performs
+essential cleanup even though ``ADDriver`` inherits its implementation.
+The base stops new allocations from the driver's pool and releases its cached
+``pArrays``. Plugin shutdown also
 disconnects input callbacks, drops queued arrays, stops the sorting thread,
 and releases its retained input array and sorted arrays.
 
@@ -37,6 +41,10 @@ their original non-destructible default for compatibility with subclasses.
 Producer subclasses must release any private NDArray caches as well as stopping
 their workers; the base only knows about ``pArrays``. Plugins sharing a producer's
 pool must also handle failed allocations if processing overlaps pool shutdown.
+``NDArrayPool::alloc()`` returns NULL after ``stopAllocations()`` as well as on
+memory exhaustion. Check every allocation result before using the array. This
+check complements stopping and joining producers; it does not make continued
+access to a driver during or after its destruction safe.
 
 Process, CircularBuff and TimeSeries release their private NDArray caches after
 joining input callbacks. Gather disconnects each configured input while its
@@ -54,6 +62,8 @@ is not a global exit deadline: waits from several pools can accumulate, and
 joining an unresponsive callback can still block shutdown.
 
 In-process asyn clients should disconnect before their driver is deleted.
+Stop file-control writes and other in-process client operations before teardown;
+the shutdown methods do not serialize arbitrary client calls with deletion.
 Supporting a SyncIO client that disconnects later also requires an asyn-side
 check that its cached ``drvPvt`` still belongs to a live registered interface
 (`asyn PR #251 <https://github.com/epics-modules/asyn/pull/251>`_).
@@ -63,7 +73,11 @@ reference keeps the detached pool alive until they release it.
 
 The public ``NDArray::pDriver`` pointer does not retain a driver. Code returning
 late arrays must use ``NDArray::release()`` rather than dereferencing this
-pointer. A custom frame allocator must keep any SDK or allocator context needed
+pointer. It is retained for source compatibility, is not cleared on outstanding
+arrays when the driver is deleted, and can therefore dangle. Even a non-NULL
+value does not prove that the driver is alive. Array queue accounting uses the
+pool's synchronized methods instead of this pointer.
+A custom frame allocator must keep any SDK or allocator context needed
 by its free function alive until the last frame is returned.
 
 Shutdown discards queued frames. Applications requiring complete file output
@@ -76,8 +90,39 @@ plugin types with live, stopped and deleted sources, disabled callbacks, and
 pending queues. Run its matrix in separate processes with
 ``python ADApp/pluginTests/run-plugin-shutdown-tests.py bin/<arch>/ndarray-all-plugin-shutdown-test``.
 File modes additionally check retained capture buffers and selected streaming
-formats. These tests use malloc-backed synthetic images; they do not validate
-hardware allocator lifetimes or arbitrary external subclasses.
+formats, an in-flight queued callback during stream shutdown, and repeated
+shutdown after explicit stream closure. These tests use malloc-backed synthetic
+images; they do not validate hardware allocator lifetimes or arbitrary external
+subclasses.
+
+File plugin subclasses
+----------------------
+
+An external ``NDPluginFile`` subclass must arrange for
+``NDPluginFile::shutdownPortDriver()`` to run while its ``closeFile()`` override
+and format-specific state still exist. The leaf destructor must call shutdown
+before destroying this state, including when the plugin does not opt into
+automatic IOC destruction. The base destructor cannot dispatch a pure virtual
+``closeFile()`` back to a leaf class that has already been destroyed. For a
+plugin with no extra workers, the destructor can be as simple as::
+
+    MyFilePlugin::~MyFilePlugin()
+    {
+        shutdownPortDriver();
+    }
+
+A subclass with its own workers must also override shutdown, stop and join its
+workers, then call ``NDPluginFile::shutdownPortDriver()``. Make this cleanup
+idempotent because explicit shutdown may precede destruction.
+
+The NDPluginFile base first disconnects and joins input callbacks and runs
+NDArray base shutdown. It then closes the file and releases capture buffers.
+HDF5 also joins its flush worker before closing file handles. The port mutex,
+parameter library and format-specific state remain available at file close;
+new pool allocations and cached ``pArrays`` do not. External ``closeFile()``
+implementations must respect this ordering. File-open state is atomic because
+file operations update it with the port mutex released; this does not replace
+the requirement to quiesce client operations before teardown.
 
 When backwards compatibility is not needed
 ------------------------------------------

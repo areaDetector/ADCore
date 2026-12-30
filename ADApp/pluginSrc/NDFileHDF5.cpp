@@ -406,6 +406,8 @@ void NDFileHDF5::flushTask()
 
 void NDFileHDF5::shutdownPortDriver()
 {
+  // Join input callbacks, then the flush worker, before closing HDF5 handles.
+  // The port lock and parameters used by closeFile() survive base shutdown.
   NDPluginDriver::shutdownPortDriver();
   if (flushTaskRun_.exchange(false)) {
     epicsEventSignal(flushEventId);

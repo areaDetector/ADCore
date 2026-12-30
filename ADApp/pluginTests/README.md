@@ -55,6 +55,25 @@ Which results in a trace like this (example with forced failure):
     
     *** 1 failure detected in test suite "NDPlugin Tests"
 
+Standalone shutdown regressions
+-------------------------------
+
+The `ndarray-shutdown-test`, `ndarray-plugin-shutdown-test`, and
+`ndarray-all-plugin-shutdown-test` executables are also built without Boost.
+Run the all-plugin lifecycle matrix from the repository root with:
+
+    python3 ADApp/pluginTests/run-plugin-shutdown-tests.py bin/<arch>/ndarray-all-plugin-shutdown-test
+
+Each scenario runs in its own process and temporary directory. File scenarios
+track successful opens and close calls, check capture-buffer release, and
+verify that repeated shutdown and subsequent deletion do not close a file twice.
+Selected file formats also exercise streaming with a queued callback held while
+shutdown starts (`stream-queued`) and shutdown after the stream was explicitly
+stopped (`stream-stopped`). HDF5 and NeXus output is reopened and its saved
+pixels checked when HDF5 support is enabled.
+These are synthetic-image tests; callers must still quiesce in-process client
+operations before deleting a driver.
+
 Adding more tests
 -----------------
 
