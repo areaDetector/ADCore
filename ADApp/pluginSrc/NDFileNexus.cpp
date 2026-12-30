@@ -930,3 +930,8 @@ extern "C" void NDFileNexusRegister(void)
 extern "C" {
 epicsExportRegistrar(NDFileNexusRegister);
 }
+
+NDFileNexus::~NDFileNexus()
+{
+    shutdownPortDriver();
+}

@@ -91,6 +91,7 @@ void NDPluginColorConvert::convertColor(NDArray *pArray)
                     dims[1] = rowSize;
                     dims[2] = numRows;
                     pArrayOut = this->pNDArrayPool->alloc(3, dims, pArray->dataType, 0, NULL);
+                    if (!pArrayOut) goto allocationError;
                     /* Copy everything except the data and the dimensions,
                      * e.g. uniqueId and timeStamp, attributes. */
                     this->pNDArrayPool->copy(pArray, pArrayOut, 0, 0);
@@ -117,6 +118,7 @@ void NDPluginColorConvert::convertColor(NDArray *pArray)
                     dims[1] = 3;
                     dims[2] = numRows;
                     pArrayOut = this->pNDArrayPool->alloc(3, dims, pArray->dataType, 0, NULL);
+                    if (!pArrayOut) goto allocationError;
                     /* Copy everything except the data and the dimensions,
                      * e.g. uniqueId and timeStamp, attributes. */
                     this->pNDArrayPool->copy(pArray, pArrayOut, 0, 0);
@@ -153,6 +155,7 @@ void NDPluginColorConvert::convertColor(NDArray *pArray)
                     dims[1] = numRows;
                     dims[2] = 3;
                     pArrayOut = this->pNDArrayPool->alloc(3, dims, pArray->dataType, 0, NULL);
+                    if (!pArrayOut) goto allocationError;
                     /* Copy everything except the data and the dimensions,
                      * e.g. uniqueId and timeStamp, attributes. */
                     this->pNDArrayPool->copy(pArray, pArrayOut, 0, 0);
@@ -193,6 +196,7 @@ void NDPluginColorConvert::convertColor(NDArray *pArray)
                     dims[0] = rowSize;
                     dims[1] = numRows;
                     pArrayOut = this->pNDArrayPool->copy(pArray, NULL, 0);
+                    if (!pArrayOut) goto allocationError;
                     pDataOut = (epicsType *)pArrayOut->pData;
                     break;
 
@@ -201,6 +205,7 @@ void NDPluginColorConvert::convertColor(NDArray *pArray)
                     dims[1] = rowSize;
                     dims[2] = numRows;
                     pArrayOut = this->pNDArrayPool->alloc(3, dims, pArray->dataType, 0, NULL);
+                    if (!pArrayOut) goto allocationError;
                     this->pNDArrayPool->copy(pArray, pArrayOut, 0, 0);
                     pDataOut = (epicsType *)pArrayOut->pData;
                     break;
@@ -210,6 +215,7 @@ void NDPluginColorConvert::convertColor(NDArray *pArray)
                     dims[1] = 3;
                     dims[2] = numRows;
                     pArrayOut = this->pNDArrayPool->alloc(3, dims, pArray->dataType, 0, NULL);
+                    if (!pArrayOut) goto allocationError;
                     this->pNDArrayPool->copy(pArray, pArrayOut, 0, 0);
                     pDataOut = (epicsType *)pArrayOut->pData;
                     break;
@@ -219,6 +225,7 @@ void NDPluginColorConvert::convertColor(NDArray *pArray)
                     dims[1] = numRows;
                     dims[2] = 3;
                     pArrayOut = this->pNDArrayPool->alloc(3, dims, pArray->dataType, 0, NULL);
+                    if (!pArrayOut) goto allocationError;
                     this->pNDArrayPool->copy(pArray, pArrayOut, 0, 0);
                     pDataOut = (epicsType *)pArrayOut->pData;
                     pRedOut   = pDataOut;
@@ -342,6 +349,7 @@ void NDPluginColorConvert::convertColor(NDArray *pArray)
                     dims[0] = rowSize;
                     dims[1] = numRows;
                     pArrayOut = this->pNDArrayPool->alloc(2, dims, pArray->dataType, 0, NULL);
+                    if (!pArrayOut) goto allocationError;
                     /* Copy everything except the data and the dimensions,
                      * e.g. uniqueId and timeStamp, attributes. */
                     this->pNDArrayPool->copy(pArray, pArrayOut, 0, 0);
@@ -357,6 +365,7 @@ void NDPluginColorConvert::convertColor(NDArray *pArray)
                     break;
                 case NDColorModeRGB2:
                     pArrayOut = this->pNDArrayPool->copy(pArray, NULL, 0, 0);
+                    if (!pArrayOut) goto allocationError;
                     pDataOut = (epicsType *)pArrayOut->pData;
                     pIn = pDataIn;
                     for (i=0; i<numRows; i++) {
@@ -376,6 +385,7 @@ void NDPluginColorConvert::convertColor(NDArray *pArray)
                     break;
                 case NDColorModeRGB3:
                     pArrayOut = this->pNDArrayPool->copy(pArray, NULL, 0, 0);
+                    if (!pArrayOut) goto allocationError;
                     pDataOut = (epicsType *)pArrayOut->pData;
                     pIn = pDataIn;
                     pRedOut   = pDataOut;
@@ -406,6 +416,7 @@ void NDPluginColorConvert::convertColor(NDArray *pArray)
                     dims[0] = rowSize;
                     dims[1] = numRows;
                     pArrayOut = this->pNDArrayPool->alloc(2, dims, pArray->dataType, 0, NULL);
+                    if (!pArrayOut) goto allocationError;
                     /* Copy everything except the data and the dimensions,
                      * e.g. uniqueId and timeStamp, attributes. */
                     this->pNDArrayPool->copy(pArray, pArrayOut, 0, 0);
@@ -424,6 +435,7 @@ void NDPluginColorConvert::convertColor(NDArray *pArray)
                     break;
                 case NDColorModeRGB1:
                     pArrayOut = this->pNDArrayPool->copy(pArray, NULL, 0, 0);
+                    if (!pArrayOut) goto allocationError;
                     pDataOut = (epicsType *)pArrayOut->pData;
                     pOut = pDataOut;
                     for (i=0; i<numRows; i++) {
@@ -443,6 +455,7 @@ void NDPluginColorConvert::convertColor(NDArray *pArray)
                     break;
                 case NDColorModeRGB3:
                     pArrayOut = this->pNDArrayPool->copy(pArray, NULL, 0, 0);
+                    if (!pArrayOut) goto allocationError;
                     pDataOut = (epicsType *)pArrayOut->pData;
                     pRedOut   = pDataOut;
                     pGreenOut = pDataOut + imageSize;
@@ -477,6 +490,7 @@ void NDPluginColorConvert::convertColor(NDArray *pArray)
                     dims[0] = rowSize;
                     dims[1] = numRows;
                     pArrayOut = this->pNDArrayPool->alloc(2, dims, pArray->dataType, 0, NULL);
+                    if (!pArrayOut) goto allocationError;
                     /* Copy everything except the data and the dimensions,
                      * e.g. uniqueId and timeStamp, attributes. */
                     this->pNDArrayPool->copy(pArray, pArrayOut, 0, 0);
@@ -493,6 +507,7 @@ void NDPluginColorConvert::convertColor(NDArray *pArray)
                     break;
                 case NDColorModeRGB1:
                     pArrayOut = this->pNDArrayPool->copy(pArray, NULL, 0, 0);
+                    if (!pArrayOut) goto allocationError;
                     pDataOut = (epicsType *)pArrayOut->pData;
                     pRedIn   = pDataIn;
                     pGreenIn = pDataIn + imageSize;
@@ -510,6 +525,7 @@ void NDPluginColorConvert::convertColor(NDArray *pArray)
                     break;
                 case NDColorModeRGB2:
                     pArrayOut = this->pNDArrayPool->copy(pArray, NULL, 0, 0);
+                    if (!pArrayOut) goto allocationError;
                     pDataOut = (epicsType *)pArrayOut->pData;
                     pRedIn   = pDataIn;
                     pGreenIn = pDataIn + imageSize;
@@ -538,6 +554,7 @@ void NDPluginColorConvert::convertColor(NDArray *pArray)
     }
     /* If the output array pointer is null then no conversion was done, copy the input to the output */
     if (!pArrayOut) pArrayOut = this->pNDArrayPool->copy(pArray, NULL, 1);
+    if (!pArrayOut) goto allocationError;
     this->lock();
     /* Get the attributes for this plugin */
     this->getAttributes(pArrayOut->pAttributeList);
@@ -549,6 +566,13 @@ void NDPluginColorConvert::convertColor(NDArray *pArray)
     asynPrint(this->pasynUserSelf, ASYN_TRACE_FLOW,
               "%s:%s: pArray->colorMode=%d, colorModeOut=%d, pArrayOut=%p\n",
               driverName, functionName, colorMode, colorModeOut, pArrayOut);
+    return;
+
+allocationError:
+    // convertColor() must return with the plugin lock held, including on failure.
+    this->lock();
+    asynPrint(pasynUserSelf, ASYN_TRACE_ERROR,
+              "%s::%s: cannot allocate output array\n", driverName, functionName);
 }
 
 /** Callback function that is called by the NDArray driver with new NDArray data.

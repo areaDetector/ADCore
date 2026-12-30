@@ -93,13 +93,17 @@ NDPluginDriver::NDPluginDriver(const char *portName, int queueSize, int blocking
           asynFlags, autoConnect, priority, stackSize),
     pPrevInputArray_(0),
     pluginStarted_(false),
+    shuttingDown_(false),
     firstOutputArray_(true),
     pToThreadMsgQ_(NULL),
     pFromThreadMsgQ_(NULL),
     prevUniqueId_(-1000),
     sortingThreadId_(0),
     compressionAware_(compressionAware),
-    throttler_(new Throttler())
+    throttler_(new Throttler()),
+    sortingThreadEvent_(NULL),
+    sortingThreadDone_(NULL),
+    sortingThreadRun_(false)
 {
     asynUser *pasynUser;
     //static const char *functionName = "NDPluginDriver";
@@ -113,6 +117,8 @@ NDPluginDriver::NDPluginDriver(const char *portName, int queueSize, int blocking
     this->asynGenericPointerPvt_ = NULL;
     this->asynGenericPointerInterruptPvt_ = NULL;
     this->connectedToArrayPort_ = false;
+    this->sortingThreadEvent_ = epicsEventCreate(epicsEventEmpty);
+    this->sortingThreadDone_ = epicsEventCreate(epicsEventEmpty);
 
     if (maxThreads < 1) maxThreads = 1;
 
@@ -178,6 +184,19 @@ NDPluginDriver::NDPluginDriver(const char *portName, int queueSize, int blocking
 void NDPluginDriver::shutdownPortDriver() {
     asynPrint(pasynUserSelf, ASYN_TRACE_FLOW, "%s shutting down\n", driverName);
 
+    this->lock();
+    if (shuttingDown_) {
+        this->unlock();
+        return;
+    }
+    shuttingDown_ = true;
+    sortingThreadRun_ = false;
+    if (sortingThreadId_ != 0) epicsEventSignal(sortingThreadEvent_);
+    this->unlock();
+
+    // Blocking plugins also register an interrupt user, even without a queue.
+    setArrayInterrupt(0);
+
     // Most methods in NDPluginDriver expect to be called with the asynPortDriver mutex locked.
     // Shutdown does not, the mutex should be unlocked before it is called.
     // We lock the mutex because deleteCallbackThreads expects it to be held, but then
@@ -185,6 +204,22 @@ void NDPluginDriver::shutdownPortDriver() {
     // mutex must be unlocked before deleting it.
     this->lock();
     deleteCallbackThreads();
+
+    if (sortingThreadId_ != 0) {
+        this->unlock();
+        epicsEventWait(sortingThreadDone_);
+        this->lock();
+        sortingThreadId_ = 0;
+    }
+    while (!sortedNDArrayList_.empty()) {
+        std::multiset<sortedListElement>::iterator it = sortedNDArrayList_.begin();
+        it->pArray_->release();
+        sortedNDArrayList_.erase(it);
+    }
+    if (pPrevInputArray_) {
+        pPrevInputArray_->release();
+        pPrevInputArray_ = NULL;
+    }
     this->unlock();
 
     asynNDArrayDriver::shutdownPortDriver();
@@ -196,10 +231,12 @@ NDPluginDriver::~NDPluginDriver()
     // in an IOC (e.g. unit tests), we need to call shutdown ourselves.
     // On newer versions of asyn, we could check with needsShutdown() to see if
     // shutdown has already been done, be we don't want to rely on that.
-    if (pToThreadMsgQ_)
+    if (!shuttingDown_)
         shutdownPortDriver();
 
     delete throttler_;
+    epicsEventDestroy(sortingThreadEvent_);
+    epicsEventDestroy(sortingThreadDone_);
 }
 
 /** Method that is normally called at the beginning of the processCallbacks
@@ -329,8 +366,7 @@ asynStatus NDPluginDriver::endProcessCallbacks(NDArray *pArray, bool copyArray, 
             epicsTimeStamp now;
             epicsTimeGetCurrent(&now);
             pArrayOut->reserve();
-            sortedListElement *pListElement = new sortedListElement(pArrayOut, now);
-            sortedNDArrayList_.insert(*pListElement);
+            sortedNDArrayList_.insert(sortedListElement(pArrayOut, now));
         }
     } else {
         doCallbacksGenericPointer(pArrayOut, NDArrayData, 0);
@@ -400,6 +436,11 @@ void NDPluginDriver::driverCallback(asynUser *pasynUser, void *genericPointer)
 
     this->lock();
 
+    if (shuttingDown_) {
+        this->unlock();
+        return;
+    }
+
     if (!compressionAware_ && !pArray->codec.empty()) {
         getIntegerParam(NDPluginDriverDroppedArrays, &droppedArrays);
         asynPrint(pasynUser, ASYN_TRACE_ERROR,
@@ -463,7 +504,7 @@ void NDPluginDriver::driverCallback(asynUser *pasynUser, void *genericPointer)
                 /* This buffer needs to be released */
                 pArray->release();
             } else {
-                pArray->pDriver->incrementQueuedArrayCount();
+                pArray->pNDArrayPool->incrementQueuedArrayCount();
             }
         }
     }
@@ -535,11 +576,11 @@ void NDPluginDriver::processTask()
         /* Call the function that does the business of this callback.
          * This function should release the lock during time-consuming operations,
          * but of course it must not access any class data when the lock is released. */
-        processCallbacks(pArray);
+        if (!shuttingDown_) processCallbacks(pArray);
 
         epicsTimeGetCurrent(&tEnd);
         setDoubleParam(NDPluginDriverExecutionTime, epicsTimeDiffInSeconds(&tEnd, &tStart)*1e3);
-        pArray->pDriver->decrementQueuedArrayCount();
+        pArray->pNDArrayPool->decrementQueuedArrayCount();
         callParamCallbacks();
         /* We are done with this array buffer */
         pArray->release();
@@ -648,10 +689,12 @@ void NDPluginDriver::sortingTask()
 
     lock();
     while (1) {
+        if (!sortingThreadRun_) break;
         getDoubleParam(NDPluginDriverSortTime, &sortTime);
         unlock();
-        epicsThreadSleep(sortTime);
+        epicsEventWaitWithTimeout(sortingThreadEvent_, sortTime);
         lock();
+        if (!sortingThreadRun_) break;
         epicsTimeGetCurrent(&now);
         getIntegerParam(NDPluginDriverSortSize, &sortSize);
         while ((listSize=(int)sortedNDArrayList_.size()) > 0) {
@@ -687,6 +730,8 @@ void NDPluginDriver::sortingTask()
         setIntegerParam(NDPluginDriverSortFree, sortSize-listSize);
         callParamCallbacks();
     }
+    unlock();
+    epicsEventSignal(sortingThreadDone_);
 }
 
 /** Called when asyn clients call pasynInt32->write().
@@ -1055,7 +1100,7 @@ void NDPluginDriver::clearQueue()
             pToThreadMsgQ_->trySend(&msg, sizeof(msg));
             break;
         }
-        msg.pArray->pDriver->decrementQueuedArrayCount();
+        msg.pArray->pNDArrayPool->decrementQueuedArrayCount();
         msg.pArray->release();
         numCleared++;
     }
@@ -1086,11 +1131,19 @@ asynStatus NDPluginDriver::deleteCallbackThreads()
     if (pToThreadMsgQ_ != 0) {
         this->unlock();
         this->setArrayInterrupt(0);
-        while ((pending=pToThreadMsgQ_->pending()) > 0) {
-            asynPrint(pasynUserSelf, ASYN_TRACE_FLOW,
-                "%s::%s waiting for queue to empty, pending=%d\n",
-                driverName, functionName, pending);
-            epicsThreadSleep(0.05);
+        if (shuttingDown_) {
+            // Drop queued arrays during shutdown instead of running callbacks
+            // after the derived plugin has begun shutting down.
+            this->lock();
+            clearQueue();
+            this->unlock();
+        } else {
+            while ((pending=pToThreadMsgQ_->pending()) > 0) {
+                asynPrint(pasynUserSelf, ASYN_TRACE_FLOW,
+                    "%s::%s waiting for queue to empty, pending=%d\n",
+                    driverName, functionName, pending);
+                epicsThreadSleep(0.05);
+            }
         }
         // Send a kill message to the threads and wait for reply.
         // Must do this with lock released else the threads may not be able to receive the message
@@ -1145,12 +1198,14 @@ asynStatus NDPluginDriver::createSortingThread()
     if (sortingThreadId_ != 0) return asynSuccess;
 
     /* Create the thread that outputs sorted NDArrays */
+    sortingThreadRun_ = true;
     epicsSnprintf(taskName, sizeof(taskName)-1, "%s_Plugin_Sort", portName);
     sortingThreadId_ = epicsThreadCreate(taskName,
                                          this->threadPriority_,
                                          this->threadStackSize_,
                                          (EPICSTHREADFUNC)sortingTaskC, this);
     if (sortingThreadId_ == 0) {
+        sortingThreadRun_ = false;
         asynPrint(pasynUserSelf, ASYN_TRACE_ERROR,
             "%s::%s error creating sortingTask thread\n",
             driverName, functionName);

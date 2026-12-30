@@ -177,6 +177,17 @@ void addr0DataInterrupt(void *userPvt, asynUser *pasynUser, epicsFloat64* data, 
     addr0Data.set_data(value);
 }
 
+BOOST_AUTO_TEST_CASE(attrplot_empty_cache_publishes_nan)
+{
+    asynFloat64ArrayClient client(port.c_str(), 0, NDAttrPlotDataString);
+    client.registerInterruptUser(addr0DataInterrupt);
+    addr0Data.reset();
+    attrPlot->write(NDAttrPlotDataSelectString, ND_ATTRPLOT_UID_INDEX, 0);
+    std::vector<double> data = addr0Data.get_data();
+    BOOST_REQUIRE_EQUAL(data.size(), static_cast<size_t>(cache_size));
+    for (size_t i = 0; i < data.size(); ++i) BOOST_CHECK(std::isnan(data[i]));
+}
+
 BOOST_AUTO_TEST_CASE(attrplot_attribute_data)
 {
     const std::string attr_name = "attribute";

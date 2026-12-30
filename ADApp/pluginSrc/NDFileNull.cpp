@@ -127,3 +127,8 @@ extern "C" void NDFileNullRegister(void)
 extern "C" {
 epicsExportRegistrar(NDFileNullRegister);
 }
+
+NDFileNull::~NDFileNull()
+{
+    shutdownPortDriver();
+}

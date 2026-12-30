@@ -347,9 +347,10 @@ void NDFileHDF5::flushTask()
     NDAttribute *ndAttr = NULL;
     NDFileHDF5AttributeDataset *uniqueIDNode = NULL;
     asynPrint(this->pasynUserSelf, ASYN_TRACE_FLOW, "%s::%s Started flushTask thread\n", driverName, functionName);
-    while (1){
+    while (flushTaskRun_){
         // Wait for a flush event
         epicsEventWait(this->flushEventId);
+        if (!flushTaskRun_) break;
         asynPrint(this->pasynUserSelf, ASYN_TRACE_FLOW, "%s::%s Received flush event\n", driverName, functionName);
         // Now lock the flushLock
         flushLock.lock();
@@ -400,6 +401,25 @@ void NDFileHDF5::flushTask()
         // Unlock the standard lock
         this->unlock();
     }
+    flushTaskDone_.signal();
+}
+
+void NDFileHDF5::shutdownPortDriver()
+{
+  // Join input callbacks, then the flush worker, before closing HDF5 handles.
+  // The port lock and parameters used by closeFile() survive base shutdown.
+  NDPluginDriver::shutdownPortDriver();
+  if (flushTaskRun_.exchange(false)) {
+    epicsEventSignal(flushEventId);
+    flushTaskDone_.wait();
+  }
+  NDPluginFile::shutdownPortDriver();
+}
+
+NDFileHDF5::~NDFileHDF5()
+{
+  shutdownPortDriver();
+  if (flushEventId) epicsEventDestroy(flushEventId);
 }
 
 asynStatus NDFileHDF5::startSWMR()
@@ -2267,7 +2287,8 @@ NDFileHDF5::NDFileHDF5(const char *portName, int queueSize, int blockingCallback
   : NDPluginFile(portName, queueSize, blockingCallbacks,
                  NDArrayPort, NDArrayAddr, 1,
                  0, 0, asynGenericPointerMask, asynGenericPointerMask,
-                 ASYN_CANBLOCK, 1, priority, stackSize, 1, true)
+                 ASYN_CANBLOCK, 1, priority, stackSize, 1, true),
+    flushTaskRun_(false), flushTaskDone_(epicsEventEmpty)
 {
   static const char *functionName = "NDFileHDF5";
   int status = asynSuccess;
@@ -2421,6 +2442,7 @@ NDFileHDF5::NDFileHDF5(const char *portName, int queueSize, int blockingCallback
   }
 
   // Create the thread that manages flush commands
+  flushTaskRun_ = true;
   status = (epicsThreadCreate("HDF5FlushTask",
                               epicsThreadPriorityMedium,
                               epicsThreadGetStackSize(epicsThreadStackMedium),
@@ -2428,6 +2450,7 @@ NDFileHDF5::NDFileHDF5(const char *portName, int queueSize, int blockingCallback
                               this) == NULL);
   if (status){
       printf("%s:%s epicsThreadCreate failure for flushing task\n", driverName, functionName);
+      flushTaskRun_ = false;
       return;
   }
 }

@@ -584,3 +584,8 @@ extern "C" void NDFileNetCDFRegister(void)
 extern "C" {
 epicsExportRegistrar(NDFileNetCDFRegister);
 }
+
+NDFileNetCDF::~NDFileNetCDF()
+{
+    shutdownPortDriver();
+}

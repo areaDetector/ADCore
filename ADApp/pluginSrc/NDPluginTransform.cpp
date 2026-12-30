@@ -495,6 +495,12 @@ void NDPluginTransform::processCallbacks(NDArray *pArray){
 
   /* Copy the information from the current array */
   transformedArray = this->pNDArrayPool->copy(pArray, NULL, 1);
+  if (!transformedArray) {
+    asynPrint(pasynUserSelf, ASYN_TRACE_ERROR,
+              "%s::%s: cannot allocate output array\n", pluginName, functionName);
+    callParamCallbacks();
+    return;
+  }
 
   /* Release the lock; this is computationally intensive and does not access any shared data */
   this->unlock();

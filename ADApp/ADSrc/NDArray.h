@@ -15,6 +15,7 @@
 #include <set>
 
 #include <epicsMutex.h>
+#include <epicsEvent.h>
 #include <epicsTime.h>
 #include <ellLib.h>
 
@@ -117,7 +118,9 @@ private:
 
 public:
     class NDArrayPool *pNDArrayPool;  /**< The NDArrayPool object that created this array */
-    class asynNDArrayDriver *pDriver; /**< The asynNDArrayDriver that created this array */
+    class asynNDArrayDriver *pDriver; /**< Non-owning pointer to the creating driver; may dangle after driver
+                                      * destruction even while this array is retained. Use reserve()/release()
+                                      * for array lifetime; do not dereference without ensuring driver lifetime. */
     int           uniqueId;     /**< A number that must be unique for all NDArrays produced by a driver after is has started */
     double        timeStamp;    /**< The time stamp in seconds for this array; seconds since EPICS epoch (00:00:00 UTC, January 1, 1990)
                                   * is recommended, but some drivers may use a different start time.*/
@@ -168,7 +171,7 @@ class freeListElement {
 class ADCORE_API NDArrayPool {
 public:
     NDArrayPool  (class asynNDArrayDriver *pDriver, size_t maxMemory);
-    virtual ~NDArrayPool() {}
+    virtual ~NDArrayPool();
     NDArray*     alloc(int ndims, size_t *dims, NDDataType_t dataType, size_t dataSize, void *pData);
     NDArray*     copy(NDArray *pIn, NDArray *pOut, bool copyData, bool copyDimensions=true, bool copyDataType=true);
 
@@ -187,6 +190,11 @@ public:
     size_t       getMemorySize();
     int          getNumFree();
     void         emptyFreeList();
+    void         stopAllocations();
+    bool         waitForAllArrays(double timeout);
+    void         releaseDriver();
+    void         incrementQueuedArrayCount();
+    void         decrementQueuedArrayCount();
     static void  setDefaultFrameMemoryFunctions(MallocFunc_t newMalloc,
                                                 FreeFunc_t newFree);
     virtual void* frameMalloc(size_t size);
@@ -202,9 +210,13 @@ protected:
     virtual void onReleaseArray(NDArray *pArray);
 
 private:
+    void emptyFreeListLocked();
     std::multiset<freeListElement> freeList_;
     epicsMutexId listLock_;      /**< Mutex to protect the free list */
+    epicsEventId arraysReturnedEvent_;
     int          numBuffers_;
+    bool         stopping_;
+    bool         driverReleased_;
     size_t       maxMemory_;     /**< Maximum bytes of memory this object is allowed to allocate; -1=unlimited */
     size_t       memorySize_;    /**< Number of bytes of memory this object has currently allocated */
     class asynNDArrayDriver *pDriver_; /**< The asynNDArrayDriver that created this object */

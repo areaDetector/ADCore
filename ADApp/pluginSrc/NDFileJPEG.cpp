@@ -377,3 +377,8 @@ extern "C" void NDFileJPEGRegister(void)
 extern "C" {
 epicsExportRegistrar(NDFileJPEGRegister);
 }
+
+NDFileJPEG::~NDFileJPEG()
+{
+    shutdownPortDriver();
+}

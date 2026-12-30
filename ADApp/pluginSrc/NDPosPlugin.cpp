@@ -140,8 +140,8 @@ void NDPosPlugin::processCallbacks(NDArray *pArray)
       if (skip == 0 && running == NDPOS_RUNNING){
         // We must make a copy of the array as we are going to alter it
         pArrayOut = this->pNDArrayPool->copy(pArray, NULL, 1);
-        this->getAttributes(pArrayOut->pAttributeList);
         if (pArrayOut){
+          this->getAttributes(pArrayOut->pAttributeList);
           std::list<std::map<std::string, double> >::iterator it = positionArray.begin();
           std::advance(it, index);
           //std::map<std::string, double> pos = positionArray[index];

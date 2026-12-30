@@ -20,7 +20,9 @@
 #include <NDPluginAPI.h>
 #include <NDPluginDriver.h>
 #include <epicsThread.h>
+#include <epicsEvent.h>
 
+#include <atomic>
 #include <string>
 #include <vector>
 
@@ -52,6 +54,7 @@ public:
      * \param plugin Reference to the plugin.
      */
     ExposeDataTask(NDPluginAttrPlot& plugin);
+    ~ExposeDataTask();
 
     /**
      * Periodically runs the data exposure on the plugin.
@@ -73,7 +76,8 @@ private:
     NDPluginAttrPlot& plugin_;
 
     /** Stop flag that is used to stop the task */
-    bool stop_;
+    std::atomic<bool> stop_;
+    epicsEvent stopEvent_;
 
     /** Thread running the task */
     epicsThread thread_;
@@ -113,6 +117,8 @@ public:
     NDPluginAttrPlot(const char * port, int max_attributes, int cache_size,
             int max_selected, const char * in_port, int in_addr, int queue_size,
             int blocking_callbacks, int priority, int stackSize);
+    virtual ~NDPluginAttrPlot();
+    virtual void shutdownPortDriver();
 
     /**
      * \brief Starts the data exposure task.

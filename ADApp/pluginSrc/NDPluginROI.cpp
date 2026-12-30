@@ -42,7 +42,7 @@ void NDPluginROI::processCallbacks(NDArray *pArray)
     NDDimension_t dims[ND_ARRAY_MAX_DIMS], tempDim, *pDim;
     size_t userDims[ND_ARRAY_MAX_DIMS];
     NDArrayInfo arrayInfo, scratchInfo;
-    NDArray *pScratch, *pOutput;
+    NDArray *pScratch = NULL, *pOutput = NULL;
     NDColorMode_t colorMode;
     double *pData;
     int enableScale, enableDim[3], autoSize[3];
@@ -164,6 +164,10 @@ void NDPluginROI::processCallbacks(NDArray *pArray)
          * We do this by extracting the ROI and converting to double, do the scaling, then convert
          * to the desired data type. */
         this->pNDArrayPool->convert(pArray, &pScratch, NDFloat64, dims);
+        if (!pScratch) {
+            this->lock();
+            return;
+        }
         pScratch->getInfo(&scratchInfo);
         pData = (double *)pScratch->pData;
         for (i=0; i<scratchInfo.nElements; i++) pData[i] = pData[i]/scale;
@@ -172,6 +176,12 @@ void NDPluginROI::processCallbacks(NDArray *pArray)
     }
     else {
         this->pNDArrayPool->convert(pArray, &pOutput, (NDDataType_t)dataType, dims);
+    }
+
+    // Pool shutdown can overlap a callback which has released the plugin lock.
+    if (!pOutput) {
+        this->lock();
+        return;
     }
 
     /* If we selected just one color from the array, then we need to collapse the

@@ -1,6 +1,8 @@
 #ifndef NDPluginFile_H
 #define NDPluginFile_H
 
+#include <atomic>
+
 #include <epicsTypes.h>
 #include <epicsMutex.h>
 
@@ -34,6 +36,8 @@ public:
                  bool compressionAware = false);
 
     /* These methods override those in the base class */
+    virtual ~NDPluginFile();
+    virtual void shutdownPortDriver();
     virtual void processCallbacks(NDArray *pArray);
     virtual asynStatus writeInt32(asynUser *pasynUser, epicsInt32 value);
     virtual asynStatus writeNDArray(asynUser *pasynUser, void *genericPointer);
@@ -82,6 +86,9 @@ private:
 
     std::vector<NDArray*> pCapture;
     epicsMutexId fileMutexId;
+    // File operations update this under fileMutexId with the port lock released;
+    // shutdown reads it with the port lock held after joining input callbacks.
+    std::atomic<bool> fileOpen_;
     bool useAttrFilePrefix;
     bool lazyOpen;
     NDArrayInfo_t *ndArrayInfoInit; /**< The NDArray information at file open time.

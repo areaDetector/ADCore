@@ -311,6 +311,12 @@ void NDPluginOverlay::processCallbacks(NDArray *pArray)
 
   /* Copy the input array so we can modify it. */
   pOutput = this->pNDArrayPool->copy(pArray, NULL, 1);
+  if (!pOutput) {
+    asynPrint(pasynUserSelf, ASYN_TRACE_ERROR,
+              "%s::%s: cannot allocate output array\n", driverName, functionName);
+    callParamCallbacks();
+    return;
+  }
 
   /* Get information about the array needed later */
   pOutput->getInfo(&arrayInfo);

@@ -17,6 +17,21 @@
 
 static const char *driverName="NDPluginProcess";
 
+void NDPluginProcess::shutdownPortDriver()
+{
+    NDPluginDriver::shutdownPortDriver();
+    lock();
+    if (pBackground) { pBackground->release(); pBackground = NULL; }
+    if (pFlatField) { pFlatField->release(); pFlatField = NULL; }
+    if (pFilter) { pFilter->release(); pFilter = NULL; }
+    unlock();
+}
+
+NDPluginProcess::~NDPluginProcess()
+{
+    shutdownPortDriver();
+}
+
 
 /** Callback function that is called by the NDArray driver with new NDArray data.
   * Does image processing.
@@ -293,9 +308,13 @@ asynStatus NDPluginProcess::writeInt32(asynUser *pasynUser, epicsInt32 value)
         if (this->pArrays[0]) {
             /* Make a copy of the current array, converted to double type */
             this->pNDArrayPool->convert(this->pArrays[0], &this->pBackground, NDFloat64);
-            this->pBackground->getInfo(&arrayInfo);
-            this->nBackgroundElements = arrayInfo.nElements;
-            setIntegerParam(NDPluginProcessValidBackground, 1);
+            if (this->pBackground) {
+                this->pBackground->getInfo(&arrayInfo);
+                this->nBackgroundElements = arrayInfo.nElements;
+                setIntegerParam(NDPluginProcessValidBackground, 1);
+            } else {
+                status = asynError;
+            }
         }
     } else if (function == NDPluginProcessSaveFlatField) {
         setIntegerParam(NDPluginProcessSaveFlatField, 0);
@@ -305,9 +324,13 @@ asynStatus NDPluginProcess::writeInt32(asynUser *pasynUser, epicsInt32 value)
         if (this->pArrays[0]) {
             /* Make a copy of the current array, converted to double type */
             this->pNDArrayPool->convert(this->pArrays[0], &this->pFlatField, NDFloat64);
-            this->pFlatField->getInfo(&arrayInfo);
-            this->nFlatFieldElements = arrayInfo.nElements;
-            setIntegerParam(NDPluginProcessValidFlatField, 1);
+            if (this->pFlatField) {
+                this->pFlatField->getInfo(&arrayInfo);
+                this->nFlatFieldElements = arrayInfo.nElements;
+                setIntegerParam(NDPluginProcessValidFlatField, 1);
+            } else {
+                status = asynError;
+            }
         }
     } else {
         /* If this parameter belongs to a base class call its method */
@@ -316,7 +339,7 @@ asynStatus NDPluginProcess::writeInt32(asynUser *pasynUser, epicsInt32 value)
     }
 
     /* Do callbacks so higher layers see any changes */
-    status = (asynStatus) callParamCallbacks(addr);
+    if (callParamCallbacks(addr) != asynSuccess) status = asynError;
 
     if (status)
         epicsSnprintf(pasynUser->errorMessage, pasynUser->errorMessageSize,

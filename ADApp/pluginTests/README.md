@@ -55,6 +55,57 @@ Which results in a trace like this (example with forced failure):
     
     *** 1 failure detected in test suite "NDPlugin Tests"
 
+Standalone shutdown regressions
+-------------------------------
+
+The `ndarray-shutdown-test`, `ndarray-driver-shutdown-test`, `ndarray-plugin-shutdown-test`, and
+`ndarray-all-plugin-shutdown-test` executables are also built without Boost.
+Run the all-plugin lifecycle matrix from the repository root with:
+
+    python3 ADApp/pluginTests/run-plugin-shutdown-tests.py bin/<arch>/ndarray-all-plugin-shutdown-test
+
+Each scenario runs in its own process and temporary directory. File scenarios
+track successful opens and close calls, check capture-buffer release, and
+verify that repeated shutdown and subsequent deletion do not close a file twice.
+Selected file formats also exercise streaming with a queued callback held while
+shutdown starts (`stream-queued`) and shutdown after the stream was explicitly
+stopped (`stream-stopped`). HDF5 and NeXus output is reopened and its saved
+pixels checked when HDF5 support is enabled.
+These are synthetic-image tests; callers must still quiesce in-process client
+operations before deleting a driver.
+
+`ndarray-driver-shutdown-test [iterations]` uses a minimal ADDriver subclass to
+exercise direct deletion, explicit and repeated shutdown, queue accounting after
+shutdown, and retained arrays released after deletion. A gated queue-count update
+also verifies that shutdown waits for the worker. The default is eight iterations
+(26 drivers); each invocation uses a fresh process and unique port names.
+
+To check queue-worker event ownership with Valgrind (optional, Linux):
+
+    valgrind --vgdb=no --leak-check=full --show-leak-kinds=all --num-callers=28 \
+      --errors-for-leak-kinds=none --error-exitcode=99 --default-suppressions=no \
+      --xml=yes --xml-file=/tmp/adcore-driver-shutdown.xml \
+      bin/<arch>/ndarray-driver-shutdown-test
+    python3 ADApp/pluginTests/check-driver-shutdown-valgrind.py /tmp/adcore-driver-shutdown.xml
+
+The checker rejects definitely, indirectly, or possibly lost ADCore driver
+events and all non-leak memory-use errors, regardless of component. Symbolized
+stacks with sufficient call depth are required to attribute event ownership.
+`--errors-for-leak-kinds=none` reserves Valgrind's error exit for memory-use
+errors; all leak records remain in the XML for the checker and review. No
+suppressions are used. Other components' leak categories are reported separately
+and do not by themselves fail this targeted checker: EPICS/asyn watchdog records,
+pthread TLS records, and still-reachable registries are not hidden. Inspect
+their allocation stacks and growth across repeated driver creation/destruction
+before assigning ownership. A checker pass is not a completely clean Memcheck
+result, and a functional test pass alone does not prove resource reclamation.
+
+The [shutdown guidelines](../../docs/ADCore/destructible.rst#queue-count-worker-event-cleanup)
+record the event history, measured before/after improvement, and separate
+watchdog, TLS and HDF5 findings. On the tested Linux build, the minimal baseline
+lost 4,992 bytes in 52 events across 26 drivers; the fixed 302-driver stress
+run lost no ADCore queue-worker events and reported no memory-use errors.
+
 Adding more tests
 -----------------
 

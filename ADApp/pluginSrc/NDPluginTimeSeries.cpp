@@ -94,6 +94,23 @@ NDPluginTimeSeries::NDPluginTimeSeries(const char *portName, int queueSize, int 
 
 }
 
+void NDPluginTimeSeries::shutdownPortDriver()
+{
+  NDPluginDriver::shutdownPortDriver();
+  lock();
+  if (pTimeCircular_) { pTimeCircular_->release(); pTimeCircular_ = NULL; }
+  unlock();
+}
+
+NDPluginTimeSeries::~NDPluginTimeSeries()
+{
+  shutdownPortDriver();
+  free(averageStore_);
+  free(signalData_);
+  free(timeAxis_);
+  free(timeStamp_);
+}
+
 void NDPluginTimeSeries::computeNumAverage()
 {
   if (timePerPoint_ == 0) {
@@ -138,7 +155,8 @@ void NDPluginTimeSeries::acquireReset()
 {
   memset(signalData_,           0, numTimePoints_ * numSignals_ * sizeof(double));
   memset(timeStamp_,            0, numTimePoints_ * sizeof(double));
-  memset(pTimeCircular_->pData, 0, numTimePoints_ * numSignals_ * dataSize_);
+  if (pTimeCircular_)
+    memset(pTimeCircular_->pData, 0, numTimePoints_ * numSignals_ * dataSize_);
   currentTimePoint_ = 0;
   setIntegerParam(P_TSCurrentPoint, currentTimePoint_);
   epicsTimeGetCurrent(&startTime_);
@@ -222,6 +240,8 @@ asynStatus NDPluginTimeSeries::addToTimeSeries(NDArray *pArray)
 {
   asynStatus status = asynSuccess;
 
+  if (!pTimeCircular_) return asynError;
+
   switch(pArray->dataType) {
   case NDInt8:
     status = doAddToTimeSeriesT<epicsInt8>(pArray);
@@ -303,6 +323,8 @@ asynStatus NDPluginTimeSeries::doTimeSeriesCallbacks()
   size_t dims[1];
   int numCopy;
 
+  if (!pTimeCircular_) return asynError;
+
   switch(dataType_) {
   case NDInt8:
     doTimeSeriesCallbacksT<epicsInt8>();
@@ -343,12 +365,15 @@ asynStatus NDPluginTimeSeries::doTimeSeriesCallbacks()
   if (arrayCallbacks) {
     NDArray *pArrayOut = this->pArrays[0];
     if (pArrayOut) pArrayOut->release();
+    this->pArrays[0] = NULL;
     if (acquireMode_ == TSAcquireModeFixed) {
       pArrayOut = pNDArrayPool->copy(pTimeCircular_, NULL, 1);
+      if (!pArrayOut) return asynError;
     }
     else {
       // Shift the data so the oldest time point is the first point in the array
       pArrayOut = pNDArrayPool->copy(pTimeCircular_, NULL, 0);
+      if (!pArrayOut) return asynError;
       for (signal=0; signal<numSignals_; signal++) {
         numCopy = numTimePoints_ - currentTimePoint_;
         src = (char *)pTimeCircular_->pData + ((signal * numTimePoints_) + currentTimePoint_)*dataSize_;
@@ -372,6 +397,7 @@ asynStatus NDPluginTimeSeries::doTimeSeriesCallbacks()
     dims[0] = numCopy;
     for (signal=0; signal<numSignals_; signal++) {
       NDArray *pArray = pNDArrayPool->alloc(1, dims, pArrayOut->dataType, 0, 0);
+      if (!pArray) return asynError;
       src = (char *)pArrayOut->pData + (signal * numTimePoints_)*dataSize_;
       dst = (char *)pArray->pData;
       memcpy(dst, src, numCopy*dataSize_);
@@ -456,6 +482,7 @@ asynStatus NDPluginTimeSeries::writeInt32(asynUser *pasynUser, epicsInt32 value)
 
   if (function == P_TSNumPoints) {
     allocateArrays();
+    stat = (pTimeCircular_ != NULL) && stat;
   } else if (function == P_TSAcquireMode) {
     acquireMode_ = value;
     acquireReset();
@@ -465,10 +492,10 @@ asynStatus NDPluginTimeSeries::writeInt32(asynUser *pasynUser, epicsInt32 value)
       acquireReset();
     }
     else {
-      doTimeSeriesCallbacks();
+      stat = (doTimeSeriesCallbacks() == asynSuccess) && stat;
     }
   } else if (function == P_TSRead) {
-    doTimeSeriesCallbacks();
+    stat = (doTimeSeriesCallbacks() == asynSuccess) && stat;
   } else if (function < FIRST_NDPLUGIN_TIME_SERIES_PARAM) {
     stat = (NDPluginDriver::writeInt32(pasynUser, value) == asynSuccess) && stat;
   }

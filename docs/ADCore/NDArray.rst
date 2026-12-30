@@ -20,6 +20,13 @@ structure <../areaDetectorDoxygenHTML/struct_n_d_dimension.html>`__. The
 documentation <../areaDetectorDoxygenHTML/class_n_d_array.html>`__\ describes
 this class in detail.
 
+Retaining an NDArray with ``reserve()`` keeps its array data and owning pool
+alive until the corresponding ``release()`` calls, even if the creating driver
+is destroyed first. The public ``pDriver`` field is a non-owning compatibility
+pointer and may dangle after driver destruction. Do not use it to return arrays
+or infer that the creating driver is still alive. See :doc:`destructible` for
+the shutdown and allocator lifetime requirements.
+
 NDArrayPool
 -----------
 
@@ -32,6 +39,10 @@ again the NDArray object is placed back on the free list. This mechanism
 minimizes the copying of array data in plugins. The `NDArrayPool class
 documentation <../areaDetectorDoxygenHTML/class_n_d_array_pool.html>`__\ describes
 this class in detail.
+
+``alloc()`` returns NULL on allocation failure and once ``stopAllocations()``
+has been called during shutdown. Callers must check the result. Producers must
+stop and join their workers before invoking base driver shutdown.
 
 NDAttribute
 -----------

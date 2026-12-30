@@ -63,6 +63,7 @@ asynStatus NDPluginFile::openFileBase(NDFileOpenMode_t openMode, NDArray *pArray
     epicsMutexLock(this->fileMutexId);
     this->registerInitFrameInfo(pArray);
     status = this->openFile(fullFileName, openMode, pArray);
+    fileOpen_ = (status == asynSuccess);
     if (status) {
         epicsSnprintf(errorMessage, sizeof(errorMessage)-1,
             "Error opening file %s, status=%d", fullFileName, status);
@@ -101,6 +102,7 @@ asynStatus NDPluginFile::closeFileBase()
     this->unlock();
     epicsMutexLock(this->fileMutexId);
     status = this->closeFile();
+    fileOpen_ = false;
     if (status) {
         epicsSnprintf(errorMessage, sizeof(errorMessage)-1,
             "Error closing file, status=%d", status);
@@ -936,6 +938,7 @@ NDPluginFile::NDPluginFile(const char *portName, int queueSize, int blockingCall
     //static const char *functionName = "NDPluginFile";
 
     this->ndArrayInfoInit = NULL;
+    this->fileOpen_ = false;
     this->lazyOpen = false;
 
     this->useAttrFilePrefix = false;
@@ -949,4 +952,28 @@ NDPluginFile::NDPluginFile(const char *portName, int queueSize, int blockingCall
 
     /* Try to connect to the NDArray port */
     connectToArrayPort();
+}
+
+void NDPluginFile::shutdownPortDriver()
+{
+    // Join callbacks before closing their file. Base shutdown stops pool
+    // allocations and releases pArrays, but the port lock and parameter library
+    // remain available until destruction. closeFile() must not need new arrays
+    // or cached pArrays, and must still dispatch to the leaf file plugin.
+    NDPluginDriver::shutdownPortDriver();
+    lock();
+    if (fileOpen_) closeFileBase();
+    setIntegerParam(NDFileCapture, 0);
+    setIntegerParam(NDWriteFile, 0);
+    freeCaptureBuffer();
+    unlock();
+}
+
+NDPluginFile::~NDPluginFile()
+{
+    // Leaf destructors close files while their virtual methods are available.
+    NDPluginDriver::shutdownPortDriver();
+    freeCaptureBuffer();
+    free(ndArrayInfoInit);
+    epicsMutexDestroy(fileMutexId);
 }

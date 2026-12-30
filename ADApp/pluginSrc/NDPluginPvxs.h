@@ -21,6 +21,8 @@ public:
                  int maxBuffers, size_t maxMemory, int priority, int stackSize);
 
     /* These methods override the virtual methods in the base class */
+    virtual ~NDPluginPvxs();
+    virtual void shutdownPortDriver();
     void processCallbacks(NDArray *pArray);
 
 protected:
