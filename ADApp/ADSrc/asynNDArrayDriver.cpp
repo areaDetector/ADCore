@@ -16,6 +16,7 @@
 #include <sys/stat.h>
 #include <sstream>
 #include <fstream>
+#include <exception>
 
 #include <libxml/parser.h>
 
@@ -773,12 +774,18 @@ void asynNDArrayDriver::report(FILE *fp, int details)
     }
 }
 
-static void updateQueuedArrayCountC(void *drvPvt)
-{
-    asynNDArrayDriver *pPvt = (asynNDArrayDriver *)drvPvt;
-
-    pPvt->updateQueuedArrayCount();
-}
+class asynNDArrayDriver::QueuedArrayUpdateTask : public epicsThreadRunable {
+    asynNDArrayDriver &driver_;
+    epicsThread thread_;
+public:
+    QueuedArrayUpdateTask(asynNDArrayDriver &driver, const char *name)
+        : driver_(driver), thread_(*this, name, driver.threadStackSize_, driver.threadPriority_)
+    {
+        thread_.start();
+    }
+    void run() { driver_.updateQueuedArrayCount(); }
+    void exitWait() { thread_.exitWait(); }
+};
 
 void asynNDArrayDriver::updateQueuedArrayCount()
 {
@@ -793,7 +800,6 @@ void asynNDArrayDriver::updateQueuedArrayCount()
         callParamCallbacks();
         unlock();
     }
-    epicsEventSignal(queuedArrayUpdateDone_);
 }
 
 int asynNDArrayDriver::getQueuedArrayCount()
@@ -867,7 +873,7 @@ asynNDArrayDriver::asynNDArrayDriver(const char *portName, int maxAddr, int maxB
                      interruptMask | asynInt32Mask | asynFloat64Mask | asynOctetMask | asynInt32ArrayMask | asynGenericPointerMask,
                      asynFlags, autoConnect, priority, stackSize),
       pNDArrayPool(NULL), maxAddr_(maxAddr), queuedArrayCountMutex_(NULL), queuedArrayCount_(0),
-      queuedArrayUpdateRun_(true)
+      queuedArrayUpdateRun_(true), queuedArrayUpdateTask_(NULL)
 {
     char versionString[20];
     static const char *functionName = "asynNDArrayDriver";
@@ -1005,19 +1011,16 @@ asynNDArrayDriver::asynNDArrayDriver(const char *portName, int maxAddr, int maxB
     setIntegerParam(NDNumQueuedArrays, 0);
 
     queuedArrayEvent_ = epicsEventCreate(epicsEventEmpty);
-    queuedArrayUpdateDone_ = epicsEventCreate(epicsEventEmpty);
     /* Create the thread that updates the queued array count */
 
     char taskName[100];
     epicsSnprintf(taskName, sizeof(taskName)-1, "%s_updateQueuedArrayCount", portName);
-    epicsThreadId queuedArrayThreadId = epicsThreadCreate(taskName,
-                                                          this->threadPriority_,
-                                                          this->threadStackSize_,
-                                                          (EPICSTHREADFUNC)updateQueuedArrayCountC, this);
-    if (queuedArrayThreadId == 0) {
+    try {
+        queuedArrayUpdateTask_ = new QueuedArrayUpdateTask(*this, taskName);
+    } catch (const std::exception &error) {
         asynPrint(pasynUserSelf, ASYN_TRACE_ERROR,
-            "%s::%s error creating updateQueuedArrayCount thread\n",
-            driverName, functionName);
+            "%s::%s error creating updateQueuedArrayCount thread: %s\n",
+            driverName, functionName, error.what());
     }
 
 }
@@ -1032,7 +1035,10 @@ void asynNDArrayDriver::shutdownPortDriver() {
 
     queuedArrayUpdateRun_ = false;
     epicsEventSignal(queuedArrayEvent_);
-    epicsEventWait(queuedArrayUpdateDone_);
+    // A worker's final event signal does not prove epicsEventSignal() has
+    // returned. Wait for run() itself to return before reclaiming its events.
+    // epicsThread supplies this synchronization on older Base versions too.
+    if (queuedArrayUpdateTask_) queuedArrayUpdateTask_->exitWait();
 
 #ifdef ASYN_DESTRUCTIBLE
     asynPortDriver::shutdownPortDriver();
@@ -1050,6 +1056,7 @@ asynNDArrayDriver::~asynNDArrayDriver()
     if (queuedArrayUpdateRun_) {
         shutdownPortDriver();
     }
+    delete this->queuedArrayUpdateTask_;
 
     // Release the driver's cached arrays before waiting for all pool references
     // to return. Plugin caches may refer to arrays owned by upstream pools, so
@@ -1068,6 +1075,9 @@ asynNDArrayDriver::~asynNDArrayDriver()
         this->pNDArrayPoolPvt_ = NULL;
     }
 
+    // Pool detachment above prevents late queue bookkeeping from accessing the
+    // driver. Keep the wake event alive until then, even after worker shutdown.
+    epicsEventDestroy(this->queuedArrayEvent_);
     free(this->pArrays);
     delete this->pAttributeList;
     delete this->queuedArrayCountMutex_;

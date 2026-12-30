@@ -88,8 +88,9 @@ automatic IOC destruction requires a driver to opt in with `ASYN_DESTRUCTIBLE`.
 Explicit shutdown and deletion also perform the cleanup described below. See
 the [destructible driver guidelines](docs/ADCore/destructible.rst) for details.
 
-  * **Rebuild all dependent drivers and plugins, and relink IOCs.** C++ class
-    layouts have changed. The legacy Stats and PVA constructor overloads preserve
+  * **Rebuild all dependent drivers, plugins, tests, and IOCs.** The
+    `asynNDArrayDriver` and other base-class layouts have changed; relink all
+    dependent executables. The legacy Stats and PVA constructor overloads preserve
     source compatibility; they do not preserve binary compatibility.
   * Retained NDArrays now keep their pool alive after driver destruction. The
     final array release reclaims the detached pool. `NDArray::pDriver` is a
@@ -104,6 +105,9 @@ the [destructible driver guidelines](docs/ADCore/destructible.rst) for details.
   * Each driver destructor waits up to one second for its pool's arrays to
     return before deferring cleanup. These waits can accumulate across pools;
     they are not a global IOC shutdown deadline.
+  * Fixed longstanding queue-count worker event leaks during driver destruction,
+    described below. Shutdown waits for the worker to return before reclaiming
+    its thread resources, and the wake event is destroyed after pool detachment.
   * File plugins close open files and release captured arrays on shutdown.
     External `NDPluginFile` subclasses must invoke shutdown while their
     format-specific virtual methods and resources are still available, including
@@ -112,6 +116,48 @@ the [destructible driver guidelines](docs/ADCore/destructible.rst) for details.
   * Shutdown drops queued frames. To preserve all acquired frames, stop
     acquisition and allow downstream processing and file writing to complete
     before exiting. Stop in-process client operations before driver deletion.
+
+### Queue-count worker event cleanup
+
+The wake event, `queuedArrayEvent_`, was introduced on November 2, 2018 by Mark
+Rivers in [403ace59](https://github.com/areaDetector/ADCore/commit/403ace59),
+"Added thread to process queued array counter." The completion event,
+`queuedArrayUpdateDone_`, was introduced on December 3, 2018 by Bruno Martins in
+[ce97d6cb](https://github.com/areaDetector/ADCore/commit/ce97d6cb), "Fix race
+condition on asynNDArrayDriver's destructor," merged through
+[PR #358](https://github.com/areaDetector/ADCore/pull/358). Both events were
+present in R3-4 without corresponding destruction. This is a longstanding
+cleanup defect, not a regression introduced by PR #619.
+
+The fix owns the queue-count worker through `epicsThread` and waits for its
+`run()` method to return. Receiving a final completion signal alone does not
+prove that the signaling operation has returned. The completion event is no
+longer allocated; the wake event remains valid until the pool detaches from
+the driver, then is destroyed.
+
+Measurements on the tested Linux build (event sizes are platform dependent):
+
+  * The two old events represented 192 leaked bytes per driver instance:
+    96 bytes each. The minimal baseline reproduced 4,992 leaked bytes in
+    52 events across 26 drivers.
+  * The fixed 302-driver stress run reported zero lost ADCore queue-worker
+    events and no memory-use errors.
+  * The rebuilt ADTimePix3 test passed all 22 lifecycle checks under Valgrind.
+    Its event-related losses disappeared: 1,056 definitely lost bytes and
+    96 possibly lost bytes were removed.
+
+These results do not imply a completely leak-free EPICS/asyn process. The
+ADTimePix3 run still reports 192 definitely lost bytes in four EPICS watchdog
+allocations reached through asyn `portThread`; a plain-asyn reproduction
+establishes that this is separate from the ADCore event cleanup. It also reports
+2,816 possibly lost bytes in eight TLS allocations. These are not established
+application leaks: process-lifetime threads and allocator caching must be
+distinguished from allocations that grow with driver creation/destruction.
+The minimal-driver stress and cache-disabled checks found no per-driver TLS
+growth. A separate pre-existing HDF5 performance-timestamp uninitialized-data
+write also remains outside this fix. See the
+[shutdown validation and follow-up notes](docs/ADCore/destructible.rst#queue-count-worker-event-cleanup)
+for the evidence, checker policy, and remaining limitations.
 
 ## __R3-14 (December 1, 2024)__
 

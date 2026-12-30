@@ -1,6 +1,8 @@
 #ifndef asynNDArrayDriver_H
 #define asynNDArrayDriver_H
 
+#include <atomic>
+
 #include <epicsMutex.h>
 #include <epicsEvent.h>
 
@@ -241,6 +243,7 @@ protected:
     int threadPriority_;
 
 private:
+    class QueuedArrayUpdateTask;
     asynStatus preAllocateBuffers();
     void releaseCachedArrays();
     int maxAddr_;
@@ -249,8 +252,8 @@ private:
     epicsEventId queuedArrayEvent_;
     int queuedArrayCount_;
 
-    bool queuedArrayUpdateRun_;
-    epicsEventId queuedArrayUpdateDone_;
+    std::atomic<bool> queuedArrayUpdateRun_;
+    QueuedArrayUpdateTask *queuedArrayUpdateTask_;
 
     friend class NDArrayPool;
 

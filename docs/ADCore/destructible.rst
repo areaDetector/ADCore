@@ -66,7 +66,7 @@ Stop file-control writes and other in-process client operations before teardown;
 the shutdown methods do not serialize arbitrary client calls with deletion.
 Supporting a SyncIO client that disconnects later also requires an asyn-side
 check that its cached ``drvPvt`` still belongs to a live registered interface
-(`asyn PR #251 <https://github.com/epics-modules/asyn/pull/251>`_).
+before attempting the disconnect.
 The ADCore pool lifetime changes alone cannot make a cached asyn driver pointer
 safe. Remote PVA image snapshots have a different lifetime: their NDArray
 reference keeps the detached pool alive until they release it.
@@ -82,8 +82,10 @@ by its free function alive until the last frame is returned.
 
 Shutdown discards queued frames. Applications requiring complete file output
 must stop acquisition and wait for downstream processing and writing to finish
-before exiting. Rebuild dependent drivers/plugins and relink IOCs after these
-changes because the C++ class layouts have changed.
+before exiting. Rebuild all dependent drivers, plugins, tests, and IOCs after
+these changes, including relinking their executables. The ``asynNDArrayDriver``
+and other base-class layouts have changed; source-compatible constructors do
+not preserve binary compatibility.
 
 The standalone ``ndarray-all-plugin-shutdown-test`` exercises the compiled
 plugin types with live, stopped and deleted sources, disabled callbacks, and
@@ -94,6 +96,105 @@ formats, an in-flight queued callback during stream shutdown, and repeated
 shutdown after explicit stream closure. These tests use malloc-backed synthetic
 images; they do not validate hardware allocator lifetimes or arbitrary external
 subclasses.
+
+Queue-count worker event cleanup
+--------------------------------
+
+The queue-count worker originally used a wake event, ``queuedArrayEvent_``,
+introduced on November 2, 2018 by Mark Rivers in
+`403ace59 <https://github.com/areaDetector/ADCore/commit/403ace59>`_,
+"Added thread to process queued array counter." A completion event,
+``queuedArrayUpdateDone_``, was introduced on December 3, 2018 by Bruno Martins
+in `ce97d6cb <https://github.com/areaDetector/ADCore/commit/ce97d6cb>`_,
+"Fix race condition on asynNDArrayDriver's destructor," merged through
+`PR #358 <https://github.com/areaDetector/ADCore/pull/358>`_. Both events were
+present in R3-4; corresponding event destruction was missing. This is a
+longstanding cleanup defect, not a regression introduced by PR #619.
+
+NDArray base shutdown now stops the queue-count worker and waits for its
+``run()`` method to return using an owned ``epicsThread`` and its ``exitWait()``
+method. A final completion event signal alone would not establish that the
+worker had returned from the signal operation. The completion event is no longer
+allocated. The wake event remains valid after explicit shutdown for queue
+accounting by still-attached pools. The destructor destroys it only after the
+worker has finished and the pool has detached. Repeated shutdown, shutdown
+followed by deletion, direct deletion, and late release of retained NDArrays
+remain supported under the serialized lifecycle contract above.
+
+The EPICS C++ thread wrapper provides the required synchronization on Base 3.15
+as well as Base 7; this does not require the newer C thread-join API. Validation
+ran locally on Linux with Base 7.0.10.1-DEV and asyn revision ``243bd0f7``.
+The Base 3.15 wrapper was source-reviewed; Base 3.15 and Windows runtime
+validation and remote CI remain outstanding.
+
+Measured validation results
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+On the tested Linux build, each of the two original events occupied 96 bytes,
+representing 192 leaked bytes per driver instance. These sizes are measurements
+for this platform, not portable event-size guarantees.
+
+* The independent minimal ADDriver baseline reproduced 4,992 leaked bytes in
+  52 events across 26 drivers. After the fix, the 302-driver stress run reported
+  zero lost ADCore queue-worker events and no memory-use errors.
+* The rebuilt ADTimePix3 test passed all 22 lifecycle checks under Valgrind.
+  Its event losses disappeared: 1,056 definitely lost bytes plus 96 possibly
+  lost bytes were removed. This was a hardware-free lifecycle test, not a
+  detector acquisition test.
+* The existing 110 unit tests, 184 plugin lifecycle scenarios, and seven
+  standalone shutdown scenarios passed. The new minimal test also gates an
+  active queue-count update to verify that shutdown waits for the worker.
+
+The optional ``check-driver-shutdown-valgrind.py`` checker rejects definitely,
+indirectly, or possibly lost ADCore driver events and all non-leak memory-use
+errors, regardless of their owning component. Other components' leak records
+remain visible and are summarized separately. No suppressions are used; a
+checker pass is a targeted result, not a claim that the entire process is
+leak-free. See ``ADApp/pluginTests/README.md`` for commands. Symbolized stacks
+with sufficient call depth are required to attribute event allocations.
+
+Separate findings and follow-up
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The following findings remain outside the queue-worker event fix:
+
+* **EPICS watchdog / asyn port threads:** The ADTimePix3 run reports 192
+  definitely lost bytes in four watchdog allocations reached through asyn
+  ``portThread``. A plain-asyn reproduction, without ADCore, produces the same
+  result. asyn port shutdown leaves its process-lifetime port threads running
+  and registered with taskwd; EPICS watchdog exit cleanup frees its free list,
+  not the active registrations. Running EPICS exit hooks alone did not remove
+  the finding. This is a separate lifetime/exit-cleanup issue, not evidence of
+  remaining ADCore queue-worker event leaks.
+* **Thread-local storage:** The ADTimePix3 run reports 2,816 possibly lost bytes
+  in eight allocations from ``allocate_dtv``/``_dl_allocate_tls``. Their stacks
+  include two process-lifetime asyn timer queues, an asyn port thread, an asyn
+  callback thread, three queue-worker creation paths, and a test monitor thread.
+  A creation stack alone does not prove that a thread is still running or that
+  application memory is leaked. In the minimal test, an extra TLS record
+  disappeared with ``GLIBC_TUNABLES=glibc.pthread.stack_cache_size=0`` and was
+  absent from the 302-driver stress run. This supports allocator caching for
+  that record; it does not establish every TLS record as harmless. Compare
+  allocation growth across repeated driver creation/destruction and distinguish
+  it from process-lifetime threads before assigning leak ownership.
+* **Other allocation records:** PVA snapshot validation reports possible losses
+  in asyn's interrupt-node allocator/free list and EPICS dbmf chunk allocator.
+  Their interior-pointer/free-list ownership requires separate analysis; these
+  records are reported without being attributed to queue-worker events.
+* **HDF5 performance data:** The ``file-hdf5 stream-queued`` scenario reports an
+  uninitialized-data write from ``NDFileHDF5::writePerformanceDataset()`` through
+  HDF5. An isolated comparison using the original queue-worker implementation
+  reproduces it. The stream count is incremented after the first frame is
+  written, while ``firstFrame`` is initialized only when that count is one.
+  This performance-timestamp initialization finding remains a separate ADCore
+  follow-up; the Valgrind checker correctly fails that scenario.
+
+The tested asyn revision ``243bd0f7`` addresses SyncIO disconnect after driver
+deletion, not watchdog cleanup. A possible follow-up location is
+`asyn PR #251 <https://github.com/epics-modules/asyn/pull/251>`_. No connection
+between its SyncIO change and watchdog cleanup, or agreement to extend its
+scope, has been established. Open a separate issue or PR for watchdog cleanup
+unless that connection and scope are established with the maintainers.
 
 File plugin subclasses
 ----------------------

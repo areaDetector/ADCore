@@ -227,6 +227,11 @@ jobs:
       shell: bash
       run: python -c "import glob, subprocess; subprocess.run([glob.glob('./bin/*/ndarray-shutdown-test')[0]], check=True, timeout=15)"
 
+    - name: Test driver shutdown and queue-count worker cleanup
+      if: ${{ matrix.test }}
+      shell: bash
+      run: python -c "import glob, subprocess; subprocess.run([glob.glob('./bin/*/ndarray-driver-shutdown-test')[0]], check=True, timeout=30)"
+
     - name: Test plugin shutdown ordering and retained PVA values
       if: ${{ matrix.test }}
       shell: bash
