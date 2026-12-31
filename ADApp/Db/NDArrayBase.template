@@ -136,8 +136,11 @@ record(bi, "$(P)$(R)AcquireBusyCB") {
 
 record(calcout, "$(P)$(R)ClearAcquireBusy") {
     field(INPA, "$(P)$(R)AcquireBusyCB CP")
-    field(CALC, "A")
-    field(OOPT, "Transition To Zero")
+    field(INPB, "$(P)$(R)Acquire CP")
+    field(INPC, "$(P)$(R)AcquireBusyCB NPP")
+    field(INPD, "$(P)$(R)Acquire NPP")
+    field(CALC, "C||D")
+    field(OOPT, "When Zero")
     field(OUT,  "$(P)$(R)AcquireBusy PP")
 }
 
